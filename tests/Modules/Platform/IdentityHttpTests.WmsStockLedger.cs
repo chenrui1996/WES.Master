@@ -120,7 +120,7 @@ public sealed partial class IdentityHttpTests
     [InlineData("?sourceDocumentId=00000000-0000-0000-0000-000000000000")]
     [InlineData("?correlationId=bad")]
     [InlineData("?kind=-1")]
-    [InlineData("?kind=3")]
+    [InlineData("?kind=5")]
     [InlineData("?kind=Receipt")]
     [InlineData("?batch=%20Batch")]
     [InlineData("?from=2026-01-01T00:00:00.0000001Z")]
@@ -146,7 +146,7 @@ public sealed partial class IdentityHttpTests
         using var response = await _client.GetAsync($"/api/wms/ledger?warehouseId={balance.WarehouseId:D}&locationId={balance.LocationId:D}&itemId={balance.ItemId:D}&containerId={balance.ContainerId:D}&batch=Batch&sourceDocumentId={posting.SourceDocumentId:D}&correlationId={posting.CorrelationId:D}&kind=0&from={Uri.EscapeDataString(posting.OccurredAt.ToString("O"))}");
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Single((await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("rows").EnumerateArray());
-        foreach (var query in new[] { "batch=batch", $"sourceDocumentId={Guid.NewGuid():D}", "kind=1", $"before={Uri.EscapeDataString(posting.OccurredAt.ToString("O"))}" })
+        foreach (var query in new[] { "batch=batch", $"sourceDocumentId={Guid.NewGuid():D}", "kind=1", "kind=2", "kind=3", "kind=4", $"before={Uri.EscapeDataString(posting.OccurredAt.ToString("O"))}" })
         {
             using var empty = await _client.GetAsync("/api/wms/ledger?" + query);
             Assert.Equal(HttpStatusCode.OK, empty.StatusCode);

@@ -151,3 +151,5 @@
 - 处理：使用既有具名/typed client或有明确PooledConnectionLifetime的长生命周期client，配置依据DNS/服务切换要求，不照抄示例2/15分钟。会话cookie、租户令牌、默认headers不能在并发请求间互相污染；需要cookie的场景单独设计隔离。
 - 待执行验证：DNS/目标切换、并发负载/释放、handler回收、两个租户/会话互不串凭据；连接寿命与请求超时分别验证。
 - 来源：[WEB-002](04-public-source-register.md#web-002-httpclient寿命dns与cookie)。本条不是新增HTTP依赖/重试策略的授权。
+
+INF-004 补证：[196](../implementation/196-locked-restore.md)。Host 新增项目引用后，依赖 Host 的测试项目锁也须刷新。以全解决方案 locked-mode 还原验证，不能仅凭已有 obj 构建判断。

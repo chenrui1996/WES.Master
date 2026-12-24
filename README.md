@@ -194,3 +194,7 @@ dotnet format WES.slnx --no-restore --verify-no-changes
 3. 业务接口和单据扩展向上稳定；设备协议和供应商差异向下由适配器隔离。
 4. WMS 是库存账本权威；各 WCS 包拥有自己的路网、交通与设备模型；跨包运输通过编排契约。
 5. 文档先行，按依赖实施真实功能；不批量生成空工程、模板CRUD或无测试证据的“完成”。
+
+## Linux 隔离测试
+
+在无同级 Seven.Master 的独立检出中，运行 `bash scripts/check-isolated.sh --smoke` 验证 MySQL 测试环境。完整命令、平台限制及清理见[隔离回归说明](docs/implementation/197-isolated-regression.md)。

@@ -30,8 +30,8 @@ public sealed class ProjectGraphTests : IDisposable
         var edges = ProjectBoundaryRules.ReadEdges(_directory.FullName, [source]);
 
         var edge = Assert.Single(edges);
-        Assert.Equal(@"src\Modules\Wms\Wes.Wms.csproj", edge.Source);
-        Assert.Equal(@"src\Modules\Orchestration\Wes.Orchestration.csproj", edge.Target);
+        Assert.Equal(@"src\Modules\Wms\Wes.Wms.csproj", edge.Source.Replace('/', '\\'));
+        Assert.Equal(@"src\Modules\Orchestration\Wes.Orchestration.csproj", edge.Target.Replace('/', '\\'));
         Assert.Single(ProjectBoundaryRules.Validate(edges));
     }
 
@@ -69,7 +69,7 @@ public sealed class ProjectGraphTests : IDisposable
 
     private string WriteProject(string relativePath, string xml)
     {
-        var path = Path.Combine(_directory.FullName, relativePath);
+        var path = Path.Combine(_directory.FullName, relativePath.Replace('\\', Path.DirectorySeparatorChar));
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         File.WriteAllText(path, xml);
         return path;

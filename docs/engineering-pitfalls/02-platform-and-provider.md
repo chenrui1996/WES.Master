@@ -153,3 +153,5 @@
 - 来源：[WEB-002](04-public-source-register.md#web-002-httpclient寿命dns与cookie)。本条不是新增HTTP依赖/重试策略的授权。
 
 INF-004 补证：[196](../implementation/196-locked-restore.md)。Host 新增项目引用后，依赖 Host 的测试项目锁也须刷新。以全解决方案 locked-mode 还原验证，不能仅凭已有 obj 构建判断。
+
+INF-004 跨平台补证：[198](../implementation/198-project-paths.md)。MSBuild 接受两种目录分隔符，Linux Path.Combine 不解析反斜杠。构造测试文件与解析 Include 时均需采用本机分隔符，再校验边界。

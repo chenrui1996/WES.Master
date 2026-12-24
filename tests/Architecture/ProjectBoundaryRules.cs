@@ -53,7 +53,7 @@ internal static class ProjectBoundaryRules
                     throw new InvalidDataException($"Unsupported ProjectReference in {relativeSource}: {include}");
                 }
 
-                var target = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(source)!, include));
+                var target = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(source)!, include.Replace('\\', Path.DirectorySeparatorChar)));
                 edges.Add(new ProjectEdge(relativeSource, RelativeProject(rootPath, target)));
             }
         }
@@ -63,7 +63,7 @@ internal static class ProjectBoundaryRules
 
     private static string RelativeProject(string root, string project)
     {
-        if (!project.StartsWith(root + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)
+        if (!project.StartsWith(root + Path.DirectorySeparatorChar, OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal)
             || !File.Exists(project)
             || !Path.GetExtension(project).Equals(".csproj", StringComparison.OrdinalIgnoreCase))
         {

@@ -227,3 +227,5 @@ Route旧范围键001..027已给出[逐条语义候选与详细测试](detailed-d
 ### 2026-10-24 T04 directory owner implementation evidence
 
 REQ-PLAT-004..009 → FUNC-PLAT-002..004 → T04 → DTC-PLAT-004..006/008/011/014 的具名后端目录、角色成员、租户切换准入、字典语言/引用保护实现及 MySQL scoped runner 证据见 [18-t04-directory](implementation/18-t04-directory.md)。包括当前目录资格 fail-closed、逐资源字段投影、旧/新部门范围复验、独立凭据创建、显式本地 bootstrap、原子追加审计、实际并发成员写与保存后回滚；不覆盖全部 DTC 的页面/HTTP/其他 Provider 验收，不将 T04 整包或相关 REQ 标为已验收。
+
+ARCH-GRAPH-001 → [跨平台依赖解析与回归](implementation/198-project-paths.md)。

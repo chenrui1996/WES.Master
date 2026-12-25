@@ -8,7 +8,13 @@
 
 已签核规则：[WES-RULES-1.0](05-approved-rules-and-defaults.md) RULE-08/17/19/24及PAR-07/08；RVT-03/05/07与VAL-08并入下表DTC必测，未执行。不以项目签核代替现场动作/握手证据。
 
+局部实施状态（2026-11-17）：[199领域核心](../implementation/199-t15-transport-domain-core.md)/[200证据](../implementation/200-t15-transport-domain-core-tests.md)已覆盖FUNC-BUS-001..003及DTC-BUS-001..004的纯领域子集；运输19/联合入库领域25、架构29、Release0/0及格式验证通过。双侧交接使用订单范围唯一token，Ready不激活、取消不伪造终止、最终执行与WMS同步分离。持久化/跨单排他/可信Adapter/HTTP/所有PAGE及完整父DTC仍未验收；下方“designed/未执行”父项不因领域测试整体改为通过。
+
 ## 1. 页面信息架构
+
+实际WMS入库接线（2026-11-17）已按[203](../implementation/203-t15-wms-transport-integration.md)/[204](../implementation/204-t15-wms-transport-integration-tests.md)验证：原envelope/身份/回执恢复、最终一次记账、PendingSync修复与提交间隙/重复协调，独立MySQL132、领域25、架构29、Release0/0/格式/双owner EF无漂移通过。仅内部显式进程内服务，不能据测试Leg事实关闭真实Pack/物理/发布器、所有PAGE及父DTC。以下203“正在实施”是此前owner阶段历史，由本入库子集接续。
+
+耐久续片（2026-11-17）：[201](../implementation/201-t15-durable-transport-owner.md)/[202](../implementation/202-t15-durable-transport-owner-tests.md)验证真实MySQL44、领域25、架构29、Release0/0/格式/EF无漂移，覆盖原token/journal/回执审计、锁后CAS、跨单容器排他与完整双Leg逐段Outbox及最终唯一完成消息。此前“无持久化”仅该子集被替代；无Inbox/发布器/可信Pack/WMS投递及所有PAGE，父DTC仍未关闭。[203实际WMS接线](../implementation/203-t15-wms-transport-integration.md)正在实施，不是本条已验证结果。
 
 | PAGE定义 | 角色/入口 | 线框/字段与来源 | 查询/动作/返回 |
 |---|---|---|---|

@@ -1,6 +1,8 @@
 # DeviceIntegration 页面、功能与详细测试
 
 - 状态：评审中；DTC均designed/未执行
+
+软件子集更新：[205](../implementation/205-t16-virtual-semantic-execution.md)/[206](../implementation/206-t16-virtual-semantic-execution-tests.md)的DEV-CORE01..08已独立验证（MySQL169、模块/领域30、架构29、Route228及Release/格式/EF）。只覆盖具名虚拟语义/规则/恢复，不把下列完整DTC、页面、真实驱动/物理安全改标passed。
 - 权威：[DeviceComm](../modules/device-communication.md)；SCOPE-DEV-01；REQ-DEV-001..010
 - 共用：[标准](00-shared-page-and-test-standard.md)、[案例限制](01-reference-cases.md)
 - 产品阅读：受权集成工程师的配置/运行诊断，不是普通运维裸写台；DENSITY=3、DATA_COMPLEXITY=3、CONSEQUENCE=3。

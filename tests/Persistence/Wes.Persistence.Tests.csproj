@@ -17,5 +17,11 @@
     <ProjectReference Include="..\..\src\Modules\Wms\Wes.Wms.csproj" />
     <ProjectReference Include="..\..\src\Modules\WorkflowForm\Wes.WorkflowForm.csproj" />
     <ProjectReference Include="..\..\src\Modules\Notifications\Wes.Notifications.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Orchestration\Wes.Orchestration.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Orchestration\Contracts\Wes.Orchestration.Contracts.csproj" />
+    <ProjectReference Include="..\..\src\Modules\DeviceIntegration\Wes.DeviceIntegration.csproj" />
+    <ProjectReference Include="..\..\src\Modules\DeviceIntegration\Contracts\Wes.DeviceIntegration.Contracts.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Wcs\Stacker\Route\Wes.Wcs.Stacker.Route.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Wcs\FourWay\Route\Wes.Wcs.FourWay.Route.csproj" />
   </ItemGroup>
 </Project>

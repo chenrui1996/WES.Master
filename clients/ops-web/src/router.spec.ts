@@ -14,6 +14,13 @@ describe("module-aware routes", () => {
     [true, "notifications.deliveries.read", "/notifications/deliveries", "/notifications/deliveries"],
     [true, "platform.messages.read", "/notifications/alarms", "/account/sessions"],
     [false, "notifications.alarms.read", "/notifications/alarms", "/module-unavailable"],
+    [true, "notifications.cache.read", "/diagnostics/cache", "/diagnostics/cache"],
+    [true, "platform.messages.read", "/diagnostics/cache", "/account/sessions"],
+    [false, "notifications.cache.read", "/diagnostics/cache", "/module-unavailable"],
+    [true, "notifications.announcements.read", "/announcements", "/announcements"],
+    [true, "notifications.announcements.manage.read", "/announcements", "/announcements"],
+    [true, "notifications.alarms.read", "/announcements", "/account/sessions"],
+    [false, "notifications.announcements.read", "/announcements", "/module-unavailable"],
   ])("gates notifications with enabled=%s permission=%s", async (enabled, permission, path, expected) => {
     sessionState.subject = { tenantId: "tenant", userId: "user", sessionId: "session", requiresPasswordChange: false,
       credentialVersion: "version", grants: [{ permission, scope: 0, departments: [], fields: ["Id"] }] };

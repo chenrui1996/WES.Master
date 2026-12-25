@@ -9,7 +9,13 @@
 
 在途/交接、迟到事实、动作审批和issue初始目标按[WES-RULES-1.0](../detailed-design/05-approved-rules-and-defaults.md)的RULE-08/17/19/24实施；这是设计签核，不代表设备握手/状态新鲜度已验证。
 
+2026-11-17领域首片按[199](../implementation/199-t15-transport-domain-core.md)/[200](../implementation/200-t15-transport-domain-core-tests.md)实现验证规划与内存订单/Leg/交接/取消/同步标记，运输19/联合既有入库领域25、架构29、Release0/0通过。运行时handover token绑定订单/容器/两Leg及link版本，不复用配置LinkId作为执行身份；不同Pack/Leg的观测序列独立。仅此子片完成；以下持久化、可信适配、设备派发、WMS最终投递和运营页面仍未接通，不能宣称完整T15或现场能力。
+
 ## 1. 责任边界
+
+2026-11-17实际WMS接线续片按[203](../implementation/203-t15-wms-transport-integration.md)/[204](../implementation/204-t15-wms-transport-integration-tests.md)验证全原envelope原回执、最终一次库存转移/PendingSync及提交间隙恢复，替代此前“WMS接线正在实施”的入库子集。独立MySQL132、领域25、架构29、Release0/0/格式/双owner EF无漂移通过；跨owner仅public Contracts，所有库存仍由既有WMS worker事务写。无发布器/Pack/用户HTTP页面或物理完成证据；下一[205](../implementation/205-t16-virtual-semantic-execution.md)为隔离虚拟语义执行。
+
+2026-11-17耐久续片按[201](../implementation/201-t15-durable-transport-owner.md)/[202](../implementation/202-t15-durable-transport-owner-tests.md)已验证：原token重建、永久原回执审计、真实MySQL锁后CAS/跨单容器保护和逐Leg/唯一最终Outbox；独立MySQL44、领域25、架构29、Release0/0及格式/EF无漂移通过。内部固定tenant/actor不是用户授权；无Inbox/发布器/可信Pack或WMS接线/HTTP/页面，实际WMS集成正在[203](../implementation/203-t15-wms-transport-integration.md)实施。本段替代此前首片“无持久化”的对应子集，不代签完整T15或物理完成。
 
 Orchestration 接受 WMS/扩展业务给出的运输意图，负责包选择、Leg 规划、交接、下发、事件归一、暂停/取消/失败、重试与完成通知。它不拥有库存数量，也不实现单个 WCS 包内部 Route、停车位、提升机或设备报文。
 

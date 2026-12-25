@@ -1,0 +1,52 @@
+import { expect, test } from "@playwright/test";
+
+test("cache diagnostics uses real HTTPS authority and never offers cache or reservation mutations", async ({ page, context }) => {
+  test.skip(process.env.WES_E2E_CACHE_FIXTURE !== "1", "Requires the isolated cache/MySQL HTTPS fixture.");
+  const tenant = process.env.WES_E2E_TENANT;
+  if (!tenant) throw new Error("Missing isolated cache tenant.");
+  const failures: string[] = [];
+  let queries = 0;
+  page.on("pageerror", error => failures.push(error.message));
+  page.on("request", request => { if (new URL(request.url()).pathname === "/api/notifications/cache") queries++; });
+  await page.goto("/login");
+  await page.getByLabel("租户标识").fill(tenant);
+  await page.getByLabel("账号", { exact: true }).fill("fixture");
+  await page.getByLabel("密码", { exact: true }).fill("WES reference fixture password");
+  await page.getByRole("button", { name: "登录", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "会话与安全", exact: true })).toBeVisible();
+  await page.getByTestId("navigation-toggle").click();
+  await page.getByRole("navigation", { name: "管理导航" }).getByRole("link", { name: "缓存与 HotStore 诊断", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "缓存与 HotStore 诊断", exact: true })).toBeVisible();
+  expect(queries).toBe(0);
+  await expect(page.getByText("尚未读取，不把未查询显示为未启用或健康。", { exact: true })).toBeVisible();
+  const result = page.waitForResponse(response => new URL(response.url()).pathname === "/api/notifications/cache");
+  await page.getByTestId("read-cache").focus(); await page.keyboard.press("Enter");
+  const response = await result;
+  expect(response.status()).toBe(200);
+  expect(response.headers()["cache-control"]).toBe("no-store");
+  const value = await response.json();
+  expect(value.rows.map((row: { state: string }) => row.state)).toEqual(["Disabled", "Unavailable"]);
+  expect(JSON.stringify(value)).not.toContain("private-provider");
+  await expect(page.getByTestId("cache-rows").locator("li")).toHaveCount(2);
+  await expect(page.getByTestId("cache-rows")).toContainText("Disabled");
+  await expect(page.getByTestId("cache-rows")).toContainText("Unavailable");
+  await expect(page.getByRole("button", { name: /清缓存|释放预约|重建/ })).toHaveCount(0);
+  await page.getByLabel("状态筛选").selectOption("Available");
+  await expect(page.getByText("当前筛选没有匹配项；不代表所有缓存均健康。", { exact: true })).toBeVisible();
+  await page.getByLabel("状态筛选").selectOption("All");
+  for (const width of [375, 768, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect(page.getByTestId("cache-rows")).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  }
+  await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+  await page.setViewportSize({ width: 375, height: 900 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await context.setOffline(true);
+  await expect(page.getByTestId("read-cache")).toBeDisabled();
+  await expect(page.getByText(/陈旧诊断，仅供参考/)).toBeVisible();
+  await context.setOffline(false);
+  await expect(page.getByTestId("read-cache")).toBeEnabled();
+  expect(queries).toBe(1);
+  expect(failures).toEqual([]);
+});

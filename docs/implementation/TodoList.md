@@ -1,11 +1,22 @@
 # 基本功能优先交付与后续补强
 
 - 状态：实施中。
+
+- [ ] 正在实施[207 T18各Pack私有耐久预约](207-t18-private-durable-reservations.md)：全资源原子grant、lease/epoch/owner释放、跨版物理域与Unknown保护；未验收，不带生产Ready或物理控制。
 - 决策来源：2026-10-27 发起人授权优先实现并验证基本功能，外部验证不再阻断软件阶段推进，非主体事项后置。
 - 本清单调整交付顺序，不删除原需求或将未测试行为标为通过。外部项关闭的是本轮实施阻断，不是现场/生产验收。
 - 执行责任：当前软件实施；外部验收责任由部署方具名确认。复核点为相关模块基本功能交付及部署前，不虚构到期承诺。
 
 ## 当前基本功能门槛
+
+- [x] T15运输编排**纯领域首片**：[199](199-t15-transport-domain-core.md)/[200](200-t15-transport-domain-core-tests.md)。规划、串行Leg、唯一交接/双侧证据、Unknown/取消和独立同步标记已验证；审查6项RED/GREEN修复，运输19/联合入库领域25、架构29、Release0/0及格式通过。仅关闭此领域子片，不能标T15或全计划完成。
+- [x] T15内部耐久owner：[201](201-t15-durable-transport-owner.md)/[202](202-t15-durable-transport-owner-tests.md)。原意图/执行/完成身份、永久回执/审计、原运行时交接token、真实MySQL事务CAS/跨单排他和逐Leg/最终Outbox验证通过：独立MySQL44、领域25、架构29、Release0/0、格式与本地EF10.0.7无漂移；不是Inbox/发布器或父T15完成。
+- [x] T15实际WMS入库接线：[203](203-t15-wms-transport-integration.md)/[204](204-t15-wms-transport-integration-tests.md)。完整原envelope绑定、实际owner最终完成核验、现有WMS worker最终一次记账/PendingSync修复和跨owner提交间隙恢复；审查修复后独立MySQL132（新16/owner44/既有72）、领域25、架构29、Release0/0/格式/双owner EF无漂移通过。只关闭显式进程内入库子片，不是Pack/设备或消息总线验收。
+- [ ] T15剩余可信Pack/Inbox及发布器、出库/TransferOrder运输接线、当前用户受权查询/具名页面；不生产假Ready或人工改Completed。依赖的[205隔离虚拟设备语义执行](205-t16-virtual-semantic-execution.md)/[206证据](206-t16-virtual-semantic-execution-tests.md)已独立通过MySQL169、模块/领域30、架构29、Route228及Release/格式/EF检查，不以仿真代签实机或整个T16；继续T18各Pack耐久预约与epoch。
+- [x] Jobs注册定义与**手动**基本链路：[197](197-t14-jobs-basic-design.md)/[198](198-t14-jobs-basic-tests.md)。真实owner139（新Jobs17）、HTTP/HTTPS浏览器90（Jobs22）、架构29、前端1438/严格构建及Release0/0通过，独立默认关闭、不自动grant，无物理handler或自动worker。只关闭本首子片，以下历史“下一主体Jobs”不表示本片尚未实现。
+- [ ] Jobs自动Quartz/AdoJobStore、后台服务主体、计划/DST/misfire/集群及丢失claim的独立可信对账；Unknown保护不自动清除。T14父任务、真实渠道/缓存运行、HARD-11/HARD-12根因与T12门禁不变。
+
+2026-11-04续轮完整复验：真实MySQL Persistence1726、完整Modules1425、Route228、架构29、前端1415和严格构建通过，Release0/0及Notifications EF无漂移；定向Notifications122/HTTP15为重叠子集，见[196续验](196-t14-announcements.md#continuation-verification-2026-11-04)。这是既有基本功能复验，不是Jobs或剩余计划已经实现，也不关闭HARD-11/HARD-12的根因调查。
 
 T04–T08 已验证切片继续有效；先完成当前附件客户端并验证前端回归、构建和相关后端主流程，再按依赖进入 T09。不得把缺失的主体功能作为“可靠性优化”跳过。权限/租户隔离、库存唯一账本、精度/非负库存、原操作幂等与未知结果、运输最终事实不属于可推迟项。
 
@@ -29,11 +40,16 @@ T04–T08 已验证切片继续有效；先完成当前附件客户端并验证�
 | HARD-07 | T10 | pending来源/目标元组逐动作全矩阵、HTTP保存后撤权拦截变体及扩展页面/终端矩阵 | 待办；当前受权基本链/持久撤权和真实双账号浏览器已验证，后续覆盖深化补齐；不替代库存保护 |
 | HARD-08 | T11 | 多库位大计划调度、提醒渠道升级/PDA专页及扩展终端矩阵 | 待办；位置级盲盘/持久锁/原子调整已验证，集成调度/Notifications/PDA能力时补齐；1800秒不得自动解锁 |
 | HARD-09 | T14 | 密集告警/投递表、时间/来源/状态筛选、列偏好、地图/问题跳转及渠道受众偏好 | 待办；193固定完整投影基本页面已接通，运营交互深化时补齐；不以基本列表代签完整PAGE/DTC |
-| HARD-10 | T11/测试基线 | 旧ledger非法查询用例仍把已批准AdjustmentIn=3当非法 | 已复现待修；194全Modules和窄复测均expected400/actual200。WMS/Platform与原用例本片未改；下次测试基线工作包同步合法3/4与真正非法枚举边界，不回退已批准功能 |
-| HARD-11 | Platform/测试环境 | MessageCounts缺LeasedCount变体在SignInAsync偶发500 | 待定位；194全Modules失败发生在登录、尚未查counts，窄复测全部字段变体通过。保留失败，不无证据归因负载或称已修复；复现时采安全correlation诊断 |
+| HARD-10 | T11/测试基线 | 旧ledger非法查询用例仍把已批准AdjustmentIn=3当非法 | 已修复验证，见195：先复现1失败，再覆盖合法0..4、非法-1/5/int边界与筛选无写；账本/消息HTTP43及关联88通过，重叠不相加。不回退已批准业务；194原失败历史保留 |
+| HARD-11 | Platform/测试环境 | MessageCounts缺LeasedCount变体在SignInAsync偶发500 | 待定位；194全Modules失败发生在登录、尚未查counts，窄复测全部字段变体通过。196续验定向15及完整Modules1425通过，仍不等于根因已修复；保留失败，不无证据归因负载，复现时采安全correlation诊断 |
+| HARD-12 | WMS/测试生命周期 | 中断的Modules运行报告keyed schema启动异常类型不符、counts夹具启用库位503 | 待定位；原运行无最终TRX或完整持久日志，只保留报告观察，不推断产品根因。父级定向15/完整1425均通过且有TRX，不能冒称两项已修复；后续复现保留安全correlation、完整日志与每用例超时证据，见196续验 |
 | COMPAT-01 | 全局 | SQL Server/PostgreSQL 兼容 | 按 ADR-0002 延后；恢复支持前独立验证 |
 
 ## 尚不能按“外部验证”关闭的软件事项
+
+- T14公告基本续片按[196](196-t14-announcements.md)接通草稿/修订/发布/撤回留史、当前受众、七天默认/有效期/PDA显式feed、永久幂等与具名页面。真实MySQL关联122（公告37）、前端1415和严格构建、实际HTTPS/MySQL浏览器通过；最终门禁以196为准。独立默认关闭、不自动grant；下一主体为Jobs，不整体关闭T14/父DTC。候选/密集/PDA客户端、真实渠道和缓存运行仍待办，HARD-11/T12门禁不变。
+
+- 前序T14只读缓存**能力诊断**基本子片已按[195](195-t14-cache-diagnostics.md)实现验证：独立默认关闭HTTP、当前All四字段前后授权、安全Disabled/Available/Unavailable投影及具名页面，实际HTTPS/MySQL浏览器/关联HTTP88、最终扩展缓存18、前端1358、架构29、Release0/0通过，重叠不合计。没有真实缓存运行适配、domain投影/年龄/重建和安全降级，不能整体关闭FUNC-NTF-005/DTC-NTF-007。下一主体仍为Jobs/公告；完整T14与T12管理门禁不变。
 
 - T14控制台续片按[193](193-t14-alarm-console-design.md)/[194](194-t14-alarm-console-tests.md)实现30秒聚合/高危即时、当前字段与creator/部门权限、确认/人工源清除/普通静默、独立耐久InApp与两张基本页面，最终验证状态见194。独立默认关闭HTTP、新权限不自动授予；普通Pending由受权查询驱动，无worker/在线推送。**下一主体**：Jobs/公告/缓存诊断；可信设备源认证/权威恢复、邮件/SignalR仍是软件待办，扩展页面见HARD-09。父T14与DTC不整体关闭，不从Sent推导已读或设备恢复。
 

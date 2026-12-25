@@ -10,6 +10,8 @@
 - 验证：空/单/多ID和nullable源目标；真实MySQL相关327项修复回归及最终923项通过。升级Provider后先复现/实测，再决定是否移除规避。
 - 证据：[178](../implementation/178-t09-authorized-inbound-execution-tests.md)、[184 §4–6](../implementation/184-t11-blind-count-tests.md)。
 
+2026-11-03公告续片补证（INF-001）：真实HTTP多角色feed出现命令参数绑定NullReferenceException（17通过/2失败），单角色mock并未暴露；用owner内等式predicate，Platform复用ScopeExpressions，Notifications保持不跨owner私有引用的小型本地实现。公告37/相关122含空/单/多角色、26条SQL分页前过滤和最终withdraw复验；不拉全量到内存，不误称DbContext并发，见[196](../implementation/196-t14-announcements.md)。
+
 ## INF-002 等待资源锁后，锁前查到的“没有”已经过时
 
 - **已复现并修复**；适用：零余额登记同key并发，及类似永久回执写入口。
@@ -36,7 +38,11 @@
 
 2026-11-01 T14续片补证（INF-004）：仅格式检查手写源文件会漏掉EF生成migration的BOM/charset。最终完整changed-C# selector发现3个迁移编码错误，既有dotnet formatter定向修正后全选择器复验通过、Release0/0；见[194](../implementation/194-t14-alarm-console-tests.md)。不能把生成文件排除后称全部格式通过。
 
+2026-11-03公告续片补证（INF-004）：普通Release通过后架构28/29，Host捕获System.Data.Common仍越过composition边界；改为只捕获public owner异常，Provider及authority异常在Notifications转换，架构29/29。未放宽规则；见[196](../implementation/196-t14-announcements.md)。
+
 ## INF-005 独立owner测试不能携带上一个写入者的tracked状态
+
+2026-11-17 T15补证（真实产品路径先RED后修复）：即使tracker没有dirty实体，同一owner上下文保留的旧order也可能与另一个owner新提交的journal不一致，误报健康订单损坏。先拒绝dirty/本地/ambient事务，再清除已完成工作单元的unchanged tracking，随后在互斥事务中读实际当前状态；不能先Clear吞掉未提交修改。两个生存期重叠context的当前版本转换及最终独立MySQL44通过，见[202](../implementation/202-t15-durable-transport-owner-tests.md)。
 
 - **已复现并修复**；适用：组合内部primitive与当前受权owner的持久测试。
 - 现象：178首轮4例在内部primitive创建后残留tracked状态，被独立owner保存守卫拒绝。
@@ -70,6 +76,12 @@
 - 依据：[INF-003](#inf-003-迁移脚本的默认历史表可能与运行时owner不一致)、[工程治理 §7](../03-engineering-governance.md#7-版本与变更治理)。
 
 ## INF-009 数据库精度、删除与比较规则必须检查生成结果
+
+2026-11-17 T15补证：[202](../implementation/202-t15-durable-transport-owner-tests.md)复现`utf8mb4_bin`仍有PAD SPACE语义，尾部ASCII空格可别名ordinal不同身份；owner明确拒绝而非静默Trim，六类实际Provider输入先RED后GREEN。逐LegOutbox不能使用order/kind唯一键；替换索引须先建后删，否则仍支持FK的旧索引无法删除。Down里包含`~`的截断索引须显式引用。三组实际Up/Down SQL审阅、fixture Up及本地EF10.0.7无漂移通过，Down未执行；降级不自动删除多Leg消息或修复重复completion。
+
+2026-11-04 Jobs确认补证：[198](../implementation/198-t14-jobs-basic-tests.md)真实MySQL同一受控时钟顺序手动fire先RED（唯一逻辑身份持久化拒绝）后GREEN。逻辑身份使用job/tenant/definitionVersion/UTC ticks，不靠attemptID；owner在同事务互斥下分配至少前次+1tick。新迁移实际Up/Down SQL审阅确认binary key/body与bigint UTC及tenant-leading唯一键，Down未执行，前序公告schema未改。
+
+2026-11-03公告续片补证：DbSet约定发现导致原“所有非occurrence实体”循环重复添加MySQL collation，EF生成时即失败；改为仅处理原告警实体，新公告单独配置，旧DDL不变。首次fixture ExecuteDelete生成别名DELETE不被当前Provider支持，沿用既有参数化tenant SQL清理，并仅定向清掉26个本轮失败tenant。information_schema的COLUMN_TYPE=bigint(20)是显示宽度，不是错误的存储语义，schema断言应核DATA_TYPE=bigint；真实longtext/binary和最大容量另测。见[196](../implementation/196-t14-announcements.md)，不把fixture/schema断言失误冒充产品RED。
 
 - **外部经验待核验 / 基线约束**；来源：LES2默认上限§6/§9、通用框架§13。
 - 风险：默认decimal精度截断/舍入；必填FK级联删除审计；内存编码比较与数据库大小写/尾空格规则不同；大IN列表碰参数数目/Provider翻译限制。

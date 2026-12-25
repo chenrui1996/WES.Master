@@ -20,6 +20,8 @@
 - T11移库真实浏览器另暴露“创建成功→另读→准备下一单”仍带上次两行，脚本增行后产生空第三行，预览拒绝。新草稿必须显式初始化新行身份/输入，不能无意复用已确认输入；同时不得因此清除正在恢复的原Unknown。该连续两单流程已补组件RED/GREEN并通过真实HTTPS/持久效果验证，见[186](../implementation/186-t11-transfer-order-tests.md)。
 - 证据：[172](../implementation/172-t07-current-entity-attachment-client-tests.md)、[174](../implementation/174-t08-warehouse-operational-state.md)、[184](../implementation/184-t11-blind-count-tests.md)。
 
+2026-11-03公告续片补证（GEN-002）：实际HTTPS/MySQL浏览器在真实父子页面“提交使历史stale→已落库但丢响应→保留原UUID/body→显式重放→另读”通过，数据库仅3个操作/3个审计，publish重放不重复写；面板不嵌入查询loading分支，见[196](../implementation/196-t14-announcements.md)。
+
 ## GEN-003 枚举/契约扩展必须贯穿所有消费者
 
 - **已复现并修复**；适用：ledger新增AdjustmentIn=3/AdjustmentOut=4。
@@ -29,6 +31,8 @@
 - 证据：[183](../implementation/183-t11-blind-count-and-local-lock.md)、[184 §5](../implementation/184-t11-blind-count-tests.md#5-独立审查与关联修复)。
 
 2026-11-01 T14最终回归补证（GEN-003）：旧ledger HTTP非法变体仍拒绝合法AdjustmentIn=3，全Modules与窄复测均失败；本片未修改原enum/endpoint/test，不回退已批准盘点调整。必须同步消费者也包括**非法测试数据**，后续HARD-10补合法3/4和真正非法边界；见[194](../implementation/194-t14-alarm-console-tests.md)。
+
+2026-11-02续片已关闭HARD-10：先复现expected400/actual200的kind3失败，再改为真正非法5/int最大/overflow并新增合法0..4和实际receipt筛选/无写断言；账本/消息HTTP43、关联88通过，重叠不合计。不改变WMS enum或退回已批准调整；原失败历史保留，见[195](../implementation/195-t14-cache-diagnostics.md)。
 
 ## GEN-004 当前权限不等于创建时权限，也不只看单据creator
 
@@ -43,6 +47,14 @@
 
 ## GEN-005 原子审核、物理完成与数据库回滚不是同一层
 
+2026-11-17虚拟设备补证：[206](../implementation/206-t16-virtual-semantic-execution-tests.md)将owner事务与独立target effect/receipt/观测分开，实际取消及owner保存失败不回滚已生效target；ACK不等于await，原命令query只核原身份。超时保Unknown但不能把所有Recover也永久禁掉；显式对账可核实完成，不能借机发后续步骤或重发。虚拟point输入与Apply/Query同样需要持久fence/current-command核验，否则迟到旧输入可污染下一单。
+
+2026-11-17实际WMS集成补证：[204](../implementation/204-t15-wms-transport-integration-tests.md)验证最终Leg前WMS移账0、最终唯一Transfer，以及WMS提交后编排未ack的原event/posting恢复；缺合法目标保持PendingSync，补合法前提后只补账不重运。WMS绑定最终位置证据缺失/不符必须在terminal提交前拒绝，否则已Completed却永远无法核验且不能补正；泛领域可选观测不变。ACK同样核producer/schema/全部原身份，不能仅Verify严而ACK宽；实际owner验证不是producer字符串授信。
+
+2026-11-17 T15耐久补证：[202](../implementation/202-t15-durable-transport-owner-tests.md)验证Unknown/Failed/未决交接/部分已动后取消/最终PendingSync继续跨单占容器；只有从未派发的取消或原完成匹配同步可释放。重复同步的领域no-op不能再删claim，尤其原容器已归新订单时；不同operation重复与原receipt恢复均保留新claim。这里只证实实际owner保护，不把最终Outbox当WMS库存已移动。
+
+2026-11-17 T15领域补证：[199](../implementation/199-t15-transport-domain-core.md)/[200](../implementation/200-t15-transport-domain-core-tests.md)复现并修复交接后下一Leg尚未dispatch时取消卡死，以及旧订单交接身份可满足新订单的问题。未派发余量可本地取消但保留已完成源段和已知接收方保管权；配置link/version不是运行时唯一handover身份，须绑定order/container/两Leg及唯一token。这里只证明领域转换，不代签持久容器排他或真实安全停止。
+
 - **基线约束**；适用：下一TransferOrder及运输集成。
 - 规则：审核全行同事务，不留部分有效预留；已实际完成的执行单元独立提交，不能因其他行失败“回滚物理搬运”。实物已到而记账失败须保留可恢复完成事实及来源/目标保护，显示待同步。
 - Unknown/在途不能回退可用；部分已执行取消剩余要ClosedPartial，不伪造Completed/全单Cancelled。没有实际adapter不得补一个默认成功或人工Completed接口。
@@ -50,6 +62,24 @@
 - 证据：[规则基线 RULE-07/08](../detailed-design/05-approved-rules-and-defaults.md)、[179](../implementation/179-t09-durable-inbound-transport-design.md)、[TodoList](../implementation/TodoList.md)尚未完成软件事项。
 
 ## GEN-006 验证准确门槛和副作用，不能只看HTTP成功
+
+2026-11-17虚拟规则补证：[206](../implementation/206-t16-virtual-semantic-execution-tests.md)初版绿测漏了实际32步/边沿/动态false→true与MonitorThenRead顺序；必须让每步有多次观测、跨重启后继续原命令、先条件后读取。只race Start不证明Advance单写；只计写Save不证明Query IO上限；只验空telemetry不证明不能覆盖已有新值。两轮保留RED分别12/8失败后，独立MySQL169、模块/领域30、架构29、Route228、Release0/0/格式/EF通过，不能把重叠回归或重复RED当新增用例/缺陷数。
+
+2026-11-17实际WMS集成补证：首批7绿仍漏原身份混合命中两单、不同服务actor恢复类型、所选Pack身份绕过共享校验、无最终位置先提交terminal及ACK metadata；新增9例中7项真实RED/2项原已GREEN，最终独立MySQL132（新集成16/owner44/既有运输72）、领域25/架构29通过，详见[204](../implementation/204-t15-wms-transport-integration-tests.md)。既测提交前中断也测成功ack后完整重复协调，核原posting/event/ack身份和最终一笔；保留零余量reservation是既有WMS历史，不应误断必须删行。两个test project并行build会竞争共享Host输出，CS2012需串行复跑；错误selector/EF startup不算通过或行为RED。
+
+2026-11-17 T15耐久补证：首批20绿灯遗漏第二Leg，完整双Leg实际RED才暴露唯一索引阻断。审查20执行15失败5通过，最终独立MySQL44/领域25/架构29；真实重启保留两原命令、交接token，无中间WMS完成，最终一条完成Outbox和精确journal/receipt/audit计数。Create本不产生journal/Outbox，不能仅断言其故障后0行就代签派发回滚；新增实际dispatch SQL已保存、commit前故障/取消，原version/claim及1receipt/audit不变、journal/Outbox为0且原键重试一次。后两例修复前即绿，属于补证，不冒称新缺陷修复。见[202](../implementation/202-t15-durable-transport-owner-tests.md)；迁移setup失败、全局旧EF与格式错误分别记录，不计行为RED。
+
+2026-11-17 T15补证：初始12项绿灯未覆盖6处审查缺口；新增行为测试18项中6项RED，修复后运输19、联合入库领域25/架构29通过、Release0/0。独立Pack序列不能全局比较，下一Leg序列1可在上一Leg101之后更新；合法Accepted完成不能依赖可丢失的Started进度。稳定选择要测不等长ID与反向输入次序，重复配置要测精确类型错误且无部分状态变化；详见[200](../implementation/200-t15-transport-domain-core-tests.md)。不以领域结果代签数据库竞争、认证generation或现场回读。
+
+2026-11-04 Jobs确认补证：[198](../implementation/198-t14-jobs-basic-tests.md)。实际TimeProvider600时刻先RED：内存已取消但持久状态仍Running；改为耐久CancelRequested后信号，599/600/629/630及实际停止恢复GREEN。取消请求不是终止证据，630未停保留Unknown/保护。当前授权回滚测试必须把撤权放在真正post-save检查（本片第6次读/动作字段检查），不能把transaction前撤权测试写成保存后复验。真实MySQL和实际HTTPS/browser独立验最终事实；初始零selector和失败运行不能算通过。
+
+2026-11-04续验补证：summary-only完整套件长时间无新输出不等于某用例挂死。首个Modules运行约25分钟后被中断，缺完整持久日志/最终TRX，其两项报告观察不能冒充已确认根因或完整套件失败统计。父级改用持久console日志、TRX与`--blame-hang-timeout 5m --blame-hang-dump-type none`的单用例门禁，完整Modules耗时35分39秒且1425全部通过，完整Persistence耗时29分12秒且1726全部通过。定向15也通过；保留历史及HARD-11/12调查，不以绿灯宣称间歇错误已修复。见[196续验](../implementation/196-t14-announcements.md#continuation-verification-2026-11-04)；这是执行证据保存问题，不是已确认的业务/Provider根因。
+
+2026-11-03公告37/相关122、最终HTTP103及前端1415有独立证据（重叠不加总）。多角色真实Provider失败不是并发猜测；6个组件fixture未发form submit和schema显示宽度误断不算产品RED。真实浏览器同时核纯文本、精确Unknown、375/768/1440与200%文本、离线清除及最终Withdrawn/3receipt/3audit。HARD-11本次未复现不代表已修复；见[196](../implementation/196-t14-announcements.md)。
+
+收口逐项读取TRX时发现组合过滤器的MessageSummary未匹配实际MessageCountsHttp名称；不因组合命令整体成功就宣称该子集已跑。按实际名称补测8/8，单独记录，不改写103项组成，见196。
+
+2026-11-02缓存续片首次缺客户端身份header导致登录400，不算预期行为RED；修复fixture后暂不注册路由，确认expected200/actual404再接通。5秒检查预算还验证实际4.5..10秒耗时和请求取消传入probe；最终缓存18、关联88/前端1358/实际HTTPS浏览器分别有证据，不相加冒充覆盖。HARD-11此次未复现不等于根因已修复，见[195](../implementation/195-t14-cache-diagnostics.md)。
 
 - **已复现并修复 / 基线约束**；适用：所有切片收口。
 - 失败模式：普通build代替架构编译、mock代替真实Provider、一个浏览器happy path代替并发/未知恢复、只看200不查余额/流水/事实/锁；T11首次完整回归揭示18个精选漏掉的问题。

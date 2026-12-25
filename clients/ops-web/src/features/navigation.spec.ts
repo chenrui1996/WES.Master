@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import { getNavigation } from "./navigation";
 
 describe("management navigation", () => {
-  it.each([["notifications.alarms.read", "/notifications/alarms"], ["notifications.deliveries.read", "/notifications/deliveries"]])(
+  it.each([["notifications.alarms.read", "/notifications/alarms"], ["notifications.deliveries.read", "/notifications/deliveries"],
+    ["notifications.cache.read", "/diagnostics/cache"], ["notifications.announcements.read", "/announcements"],
+    ["notifications.announcements.manage.read", "/announcements"]])(
     "gates %s by Platform UI availability and its own owner permission", (permission, path) => {
       expect(getNavigation(module => module === "Platform", value => value === permission).map(item => item.path))
         .toEqual(["/account/sessions", path]);

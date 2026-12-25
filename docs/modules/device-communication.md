@@ -3,6 +3,8 @@
 连接/点位/规则页面、功能流程与逐步骤用例：[设备通讯深化设计](../detailed-design/device-communication.md)。原文仍为业务边界依据，深化文档为评审中、测试未执行。
 
 - 状态：目标设计；Seven 有 Step7/Modbus TCP 与规则引擎基线，生产控制闭环与多写者尚非已完成能力
+
+隔离软件续片：[205](../implementation/205-t16-virtual-semantic-execution.md)/[206](../implementation/206-t16-virtual-semantic-execution-tests.md)已独立通过MySQL169（设备37+运输132）、模块/领域30、架构29、Route228与Release/格式/EF检查。包括有界32步、真实独立虚拟effect/观测、并发串行/原query、多观测及过期显式恢复、monitor后read；不关闭本页物理协议/连接状态机、当前用户授权/页面、Pack接线或完整T16。
 - 范围追踪：`SCOPE-DEV-01`
 - 基线参考：[Seven DeviceComm](../../../Seven.Master/doc/16-设备通讯DeviceComm.md)、[设备驱动测试](../../../Seven.Master/Seven.Net8/Seven.Tests/Unit/DeviceCommDriverTests.cs)、[WCS 包与 Phase H](../../../Seven.Master/doc/19-WMS与WCS包.md)
 - 测试前缀：`DEV-TC-*`

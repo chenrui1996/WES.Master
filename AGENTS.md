@@ -20,3 +20,10 @@ Read [README.md](README.md) and the relevant canonical documents before changing
 - Do not add Builder/source-code generation or code that requires a generator to maintain.
 - For Route/scheduling changes, read all three [Route documents](docs/route/01-as-is-and-research-review.md), [target design](docs/route/02-target-routing-and-scheduling.md), and [test catalog](docs/route/03-route-test-catalog.md). Never claim physical collision freedom or bounded completion from simulation or paper results alone.
 - Run the narrowest relevant tests plus required provider/contract checks. Report unrun tests and unresolved decisions explicitly; never turn an unavailable capability into a success-shaped fallback.
+
+## Cross-device delivery
+
+- For work from mobile or desktop, fetch origin/main at task start. Preserve concurrent work. Merge and retest if the branch diverged. Never force-push.
+- For each verified task, update its documentation, commit only reviewed files, integrate into main and run `bash scripts/sync-main.sh` from a trusted checkout. Verify the remote SHA and the matching workflow run. Report local-only work explicitly if authentication fails.
+- Produce a Windows test candidate after successful checks. Once the test server is commissioned, verify the deployment pipeline for every main update. Require healthy readiness, the expected deployed revision and rollback evidence before reporting deployment. No production, migrations or physical equipment are authorized by this workflow.
+- See [cloud setup and delivery](docs/implementation/208-cloud-development.md). Do not give GitHub credentials to builds or untrusted code.

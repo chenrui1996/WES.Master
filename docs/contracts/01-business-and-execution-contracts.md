@@ -47,6 +47,10 @@
 
 ## 4. WMS与运输协作
 
+[203实际入库集成](../implementation/203-t15-wms-transport-integration.md)/[204验证](../implementation/204-t15-wms-transport-integration-tests.md)已接通public Contracts、全原envelope原身份的原子关联/不重规划恢复、原最终完成核验及既有WMS最终一次移账/PendingSync与跨owner提交间隙恢复。仅内部显式协调，无新HTTP/自动注册/发布器/Pack；不改变下表尚未开放的泛运输POST。WMS绑定的最终Completed必须在提交前携带原目标位置证据，缺失/不符拒绝且允许正确后续事实；泛领域观测仍可选。producer/schema/全部原关联及证据由实际owner核验，字符串producer本身不授信；成功同步后重复协调仍用原event/posting/ack，不二次运输或移账。物理事实仍需未来可信Pack提供。
+
+[T15耐久owner](../implementation/201-t15-durable-transport-owner.md)/[验证](../implementation/202-t15-durable-transport-owner-tests.md)已持久化原计划/运行时交接token、永久原操作回执审计、锁后版本与跨单容器保护、逐Leg派发及唯一最终完成Outbox。回执证明原操作而非当前状态；最终执行PendingSync仍占容器，只有匹配WMS同步或从未派发的安全取消可释放。该片不实现下表Inbox、发布器、可信Pack/WMS投递或任何运输HTTP；[203](../implementation/203-t15-wms-transport-integration.md)正在实现实际WMS接线，不能仅因接口列于本文就认定已接通。
+
 [T11多行TransferOrder实施合同](../implementation/185-t11-transfer-order.md)定义独立默认关闭`Wes:WmsMasterData:TransfersEnabled`及具名`/api/wms/transfers`创建/读取、`approval/dispatch/arrivals/synchronizations/unknown/closure`动作。沿既有WMS body版本模式，不修改旧接口；全行审核一次冻结全部源目标余额版本，执行按固定单元逐个确认。写201/原tuple重放200精确`{decision,id,version}`，仅证明原动作身份；尤其arrivals201表示耐久到达已保存，不保证已记账，须另GET当前执行/同步状态。Pending/Failed和Unknown继续保留源预留与目标保护；sync只补账，不重运，关闭仅释放确认未执行余量。当前范围为单仓单正库存维度整容器，不拆容器或隐式多维度编组；branch1不允许人工伪完成，可信运输接线及实际T15仍是软件依赖。实现/验证状态以[186记录](../implementation/186-t11-transfer-order-tests.md)为准，不因合同已列出即宣称可部署。
 
 [T10出库基本链实施合同](../implementation/181-t10-outbound-basic-flow.md)定义独立默认关闭`Wes:WmsMasterData:OutboundEnabled`及具名`/api/wms/outbound`接口，沿既有WMS body版本/未版本化已实施端点模式，不重命名旧接口或采信客户端actor。创建、全行原子审核、实拣/短缺、非原人复核未执行释放、无运输一次直发、取消与关闭余量分别具名；成功201/原tuple重放200 `{decision,id,version}`，当前GET严格`{decision,record}`。数量string，原请求/原回执永久保存；原key恢复仍需当前完整字段/资源权限，不能从回执版本推断当前状态。RequiresTransport不得走手工Shipment，不以缺少实际T15适配器默认完成。详细输入/字段/错误/保护与明确未实现软件范围见设计；实施测试状态以[独立记录](../implementation/182-t10-outbound-basic-flow-tests.md)为准，不因本文预先列入合同即宣称可部署。
@@ -85,6 +89,8 @@ WMS创建事件[范围计数](../implementation/149-t05-wms-creation-event-count
 数量/跟踪/短拣/盘点沿既有详细设计。此合同只冻结跨owner输入输出，不另建第二套业务API；具体页面CRUD DTO在各功能切片编码前细化并链接对应FUNC/DTC。
 
 ## 5. 编排、交接与Pack能力
+
+局部实现说明：[T15领域核心](../implementation/199-t15-transport-domain-core.md)/[验证](../implementation/200-t15-transport-domain-core-tests.md)仅实现内存规划/状态转换，不使下表Pack/HTTP/消息合同成为已接通能力。运行时交接身份含唯一token及transport/container/link版本/源目标Leg与Pack，readiness/acceptance核完整身份，不能仅凭可复用配置LinkId认定同一次交接。未来耐久owner须保存并恢复原token，而非重建订单换token；真实来源认证/权限/物理证据和WMS投递仍由后续适配及事务实现。
 
 | 契约 | 字段 | 成功/拒绝/Unknown与边界 |
 |---|---|---|

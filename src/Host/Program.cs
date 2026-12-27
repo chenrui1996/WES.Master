@@ -20,6 +20,9 @@ builder.Services.AddWesPlatformRetention(builder.Configuration);
 builder.Services.AddWesPlatformPublisher(builder.Configuration);
 builder.Services.AddWesWmsMasterData();
 builder.Services.AddWesNotifications();
+builder.Services.AddWesCacheDiagnostics();
+builder.Services.AddWesAnnouncements();
+builder.Services.AddWesJobs();
 builder.Services.AddWesWmsPublisher(builder.Configuration);
 builder.Services.AddHealthChecks()
     .AddCheck("ApplicationNotAssembled",
@@ -29,6 +32,9 @@ builder.Services.AddHealthChecks()
 await using var app = builder.Build();
 _ = app.Services.GetRequiredService<WmsMasterDataSettings>();
 _ = app.Services.GetRequiredService<NotificationsSettings>();
+_ = app.Services.GetRequiredService<CacheDiagnosticsSettings>();
+_ = app.Services.GetRequiredService<AnnouncementSettings>();
+_ = app.Services.GetRequiredService<JobSettings>();
 if (app.Services.GetRequiredService<PlatformFileSettings>().Enabled)
     _ = app.Services.GetRequiredService<PlatformFileAdapters>();
 if (args.Contains("--wes-provision=true", StringComparer.Ordinal))
@@ -58,6 +64,9 @@ if (app.Configuration.GetValue<bool>("Wes:Identity:Enabled"))
     app.MapWesPlatform();
     app.MapWesWmsMasterData();
     app.MapWesNotifications();
+    app.MapWesCacheDiagnostics();
+    app.MapWesAnnouncements();
+    app.MapWesJobs();
     app.MapOperationsWeb();
 }
 app.MapHealthChecks("/health/live", new HealthCheckOptions

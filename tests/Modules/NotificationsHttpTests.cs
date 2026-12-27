@@ -35,7 +35,7 @@ namespace Wes.Modules.Tests;
 
 [Collection("IdentityHttp")]
 [Trait("Provider", "MySQL")]
-public sealed class NotificationsHttpTests : IAsyncLifetime
+public sealed partial class NotificationsHttpTests : IAsyncLifetime
 {
     private readonly Guid _tenant = Guid.NewGuid();
     private readonly Guid _actor = Guid.NewGuid();
@@ -335,10 +335,11 @@ public sealed class NotificationsHttpTests : IAsyncLifetime
         Assert.Equal(1L, Convert.ToInt64(await verification.ExecuteScalarAsync(), CultureInfo.InvariantCulture));
     }
 
-    private void Start(bool enabled = true, bool providerFailure = false)
+    private void Start(bool enabled = true, bool providerFailure = false, bool announcements = false, bool jobs = false, bool diagnostic = false,
+        Action<Wes.Notifications.Features.Jobs.JobRegistry>? jobRegistry = null)
     {
         _factory = new Factory(providerFailure ? "Server=127.0.0.1;Port=1;Database=wes_test;Connection Timeout=1;Pooling=false" : _connection,
-            _key, _clock, enabled);
+            _key, _clock, enabled, announcements: announcements, jobs: jobs, diagnostic: diagnostic, jobRegistry: jobRegistry);
         _client = _factory.CreateClient(new WebApplicationFactoryClientOptions
         { BaseAddress = new Uri("https://localhost"), HandleCookies = false, AllowAutoRedirect = false });
         _client.DefaultRequestHeaders.Add("X-WES-Client", "ops-web");
@@ -397,7 +398,9 @@ public sealed class NotificationsHttpTests : IAsyncLifetime
     {
         public override DateTimeOffset GetUtcNow() => new(2026, 11, 1, 12, 0, 0, TimeSpan.Zero);
     }
-    private sealed class Factory(string connection, byte[] key, TimeProvider clock, bool enabled, string? webRoot = null) : WebApplicationFactory<Program>
+    private sealed class Factory(string connection, byte[] key, TimeProvider clock, bool enabled, string? webRoot = null,
+        bool announcements = false, bool jobs = false, bool diagnostic = false,
+        Action<Wes.Notifications.Features.Jobs.JobRegistry>? jobRegistry = null) : WebApplicationFactory<Program>
     {
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
@@ -412,11 +415,20 @@ public sealed class NotificationsHttpTests : IAsyncLifetime
                 ["Wes:Identity:Audience"] = "alarm-http",
                 ["Wes:Identity:BreachCorpusPath"] = "unused-alarm-http-corpus",
                 ["Wes:Notifications:Enabled"] = enabled.ToString(),
+                ["Wes:Announcements:Enabled"] = announcements.ToString(),
+                ["Wes:Jobs:Enabled"] = jobs.ToString(),
+                ["Wes:Jobs:NotificationsDiagnosticEnabled"] = diagnostic.ToString(),
                 ["Features:Modules:Platform"] = "true",
                 ["Wes:Web:Root"] = webRoot
             }));
             builder.ConfigureServices(services =>
             {
+                if (jobRegistry is not null)
+                {
+                    services.RemoveAll<Wes.Notifications.Features.Jobs.JobRegistry>();
+                    var registry = new Wes.Notifications.Features.Jobs.JobRegistry();
+                    jobRegistry(registry); services.AddSingleton(registry);
+                }
                 services.RemoveAll<TimeProvider>(); services.AddSingleton(clock);
                 services.AddDataProtection().UseEphemeralDataProtectionProvider();
                 services.RemoveAll<FeatureSwitches>();
@@ -435,6 +447,9 @@ public sealed class NotificationsHttpTests : IAsyncLifetime
         {
             foreach (var sql in new[]
             {
+                "DELETE FROM ntf_announcement_audience WHERE TenantId = {0}", "DELETE FROM ntf_announcement_audits WHERE TenantId = {0}",
+                "DELETE FROM ntf_announcement_operations WHERE TenantId = {0}", "DELETE FROM ntf_announcements WHERE TenantId = {0}",
+                "DELETE FROM ntf_announcement_locks WHERE TenantId = {0}",
                 "DELETE FROM ntf_alarm_delivery_attempts WHERE TenantId = {0}", "DELETE FROM ntf_alarm_memberships WHERE TenantId = {0}",
                 "DELETE FROM ntf_alarm_deliveries WHERE TenantId = {0}", "DELETE FROM ntf_alarm_audits WHERE TenantId = {0}",
                 "DELETE FROM ntf_alarm_operations WHERE TenantId = {0}", "DELETE FROM ntf_alarms WHERE TenantId = {0}",

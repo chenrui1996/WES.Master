@@ -529,6 +529,9 @@
           "MySql.EntityFrameworkCore": "[10.0.7, )"
         }
       },
+      "wes.orchestration.contracts": {
+        "type": "Project"
+      },
       "wes.platform": {
         "type": "Project",
         "dependencies": {
@@ -541,7 +544,8 @@
         "type": "Project",
         "dependencies": {
           "MySql.Data": "[9.7.0, )",
-          "MySql.EntityFrameworkCore": "[10.0.7, )"
+          "MySql.EntityFrameworkCore": "[10.0.7, )",
+          "Wes.Orchestration.Contracts": "[1.0.0, )"
         }
       }
     }

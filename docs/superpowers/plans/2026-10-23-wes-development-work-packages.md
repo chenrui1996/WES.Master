@@ -272,6 +272,13 @@ T10基本软件交付覆盖说明：[181设计](../../implementation/181-t10-out
 
 ### T14：Jobs、告警、通知、公告与缓存诊断
 
+- [x] Jobs手动首子片：[197](../../implementation/197-t14-jobs-basic-design.md)/[198](../../implementation/198-t14-jobs-basic-tests.md)。注册定义/永久入队与claim、600取消/630Unknown保护和真实观察停止、当前会话受权runner、默认关闭严格HTTP及`/jobs`已验证；owner139（Jobs17）、HTTP/实际HTTPS浏览器90（Jobs22）、架构29、前端1438/严格构建、Release0/0、EF无漂移。没有自动Quartz/后台主体/强清Unknown，不整体关闭T14；本条更新以下历史“下一主体Jobs”的当前状态，不改写前序证据。
+- [ ] 自动Quartz AdoJobStore、服务主体、schedule/timezone/DST/misfire/cluster和丢失claim可信对账保持门禁；不得用任意timer/worker替代。
+
+- [x] 公告基本续片已验证收口：[196](../../implementation/196-t14-announcements.md)。草稿/修订/发布/撤回留史、当前受众/完整字段、永久幂等/审计、七天默认/有效期/PDA显式feed及具名页面已接通；MySQL关联122（公告37）、前端1415/严格构建和实际HTTPS/MySQL浏览器通过，最终HTTP/发布门禁见196。独立默认关闭，无自动grant；下一主体为Jobs，候选/密集/PDA客户端、真实渠道/缓存运行和父T14仍不整体勾选。
+
+- [x] 只读缓存能力诊断基本子片：[195](../../implementation/195-t14-cache-diagnostics.md)。独立默认关闭HTTP、当前All四字段前后授权、无key/健康原文的两行状态及PAGE-NTF-006具名页面；关联HTTP/真实浏览器88、最终缓存18、前端1358、架构29、Release0/0通过，重叠不合计。没有真实缓存运行适配、domain投影/重建或安全降级，不勾选完整FUNC/DTC；Jobs/公告仍为下一主体。HARD-10已修正，HARD-11未查明。
+
 - [x] 控制台基本续片：[193](../../implementation/193-t14-alarm-console-design.md)/[194](../../implementation/194-t14-alarm-console-tests.md)。聚合/当前授权、永久CAS操作/审计、确认/人工源清除/静默、独立InApp及两张基本页面已验证：owner85、HTTP29含实际HTTPS/MySQL浏览器、前端1313/严格构建、Release0/0、EF/完整格式通过。全Modules原基线两项失败与窄复测见194/HARD-10/11，不声称全套通过；普通查询驱动，不冒充后台或真实渠道。完整父DTC、源认证/恢复、Jobs/公告/缓存仍待办。
 
 **Files:** `src\Modules\Notifications\Features\{Jobs\ScheduleJob.cs,Alarms\RecordOccurrence.cs,Delivery\DeliverNotification.cs,Announcements\PublishAnnouncement.cs,Cache\QueryCacheStatus.cs}`；`clients\ops-web\src\features\notifications\{AlarmsPage.vue,DeliveriesPage.vue,JobsPage.vue,AnnouncementsPage.vue,CachePage.vue}`；`tests\Modules\Notifications\{JobTests.cs,AlarmAnnouncementTests.cs}`。
@@ -286,6 +293,12 @@ T10基本软件交付覆盖说明：[181设计](../../implementation/181-t10-out
 
 ### T15：运输订单、Leg和唯一交接
 
+- [x] [实际WMS入库接线](../../implementation/203-t15-wms-transport-integration.md)/[204验证](../../implementation/204-t15-wms-transport-integration-tests.md)：public契约、全原envelope原身份原回执恢复、最终唯一记账/PendingSync修复、提交间隙及成功ack后完整重复协调；独立MySQL132（新16/owner44/既有运输72）、领域25、架构29、Release0/0/格式/双owner EF无漂移通过。显式进程内协调，Leg事实仅夹具；无真实Pack/发布器/HTTP页面或整个T15验收。
+
+- [x] [内部耐久owner](../../implementation/201-t15-durable-transport-owner.md)/[独立验证](../../implementation/202-t15-durable-transport-owner-tests.md)：原计划/token/journal、永久原receipt/audit、MySQL锁后CAS/跨单容器排他与逐Leg/唯一最终Outbox；完整双Leg/恢复/未知保护/安全释放及回滚，独立MySQL44、领域25、架构29、Release0/0、格式和本地EF无漂移通过。只在wes_test应用Up，Down仅审阅，无Inbox/发布器/Pack/HTTP/页面。下一[203实际WMS接线](../../implementation/203-t15-wms-transport-integration.md)已开始，尚未验收；下方父项保持未完成。
+
+- [x] [运输领域首片](../../implementation/199-t15-transport-domain-core.md)/[验证](../../implementation/200-t15-transport-domain-core-tests.md)：确定性规划、串行Leg、订单范围唯一交接/双侧证据转保管权、Unknown/取消保护与独立WMS同步标记；审查6项RED/GREEN修复，最终运输19/联合入库领域25、架构29、Release0/0及格式通过。仅纯领域，无持久化/跨单容器排他/可信Pack或WMS接线/HTTP/页面，下方父步骤及T15保持未完成。
+
 **Files:** `src\Modules\Orchestration\Domain\{TransportOrder.cs,ExecutionLeg.cs,Handover.cs}`、`Features\Transport\{CreateTransport.cs,DispatchLeg.cs,ApplyLegFact.cs,CancelTransport.cs}`；`clients\ops-web\src\features\operations\{TransportPage.vue,HandoverSettingsPage.vue}`；`tests\Modules\Orchestration\TransportTests.cs`。
 
 **Interfaces:** 消费WMS意图/最小位置、Pack capability/dispatch/query及最终事实；产出FUNC-BUS-001..003、PAGE-BUS-002/005与order/Leg/保管权/同步状态投影。T21/23/24未接入时仅contract fixture，无生产假Ready。
@@ -295,6 +308,8 @@ T10基本软件交付覆盖说明：[181设计](../../implementation/181-t10-out
 - [ ] RVT-03/05：ST卸货FW接受回执丢，第二单同容器拒；query双方后仅激活一次，中间WMS流水0/最终一次移动；同时保留订单完成与WMS同步状态。
 
 ### T16：虚拟设备、语义执行与故障注入
+
+- 软件子集已验证：[205隔离虚拟语义执行](../../implementation/205-t16-virtual-semantic-execution.md)/[206证据](../../implementation/206-t16-virtual-semantic-execution-tests.md)，独立MySQL169（设备37+运输132）、模块/领域30、架构29、Route228、Release0/0/格式/EF无漂移。两轮审查修复并发、动态观测/边沿/32步、独立effect/原query、多观测、过期显式恢复及monitor后read。无Host/用户页面/Pack接线/真实驱动；不得把具名虚拟参数Promote为生产H证据，以下完整父项仍未勾选。
 
 **Files:** `src\Modules\DeviceIntegration\Contracts\{EquipmentCommand.cs,EquipmentFeedback.cs,EquipmentCapabilities.cs}`、`Features\Rules\{PublishRule.cs,ExecuteRule.cs,QueryExecution.cs}`、`Infrastructure\Virtual\VirtualEquipmentAdapter.cs`；`tests\Contracts\DeviceSemanticContractTests.cs`、`tests\Modules\DeviceIntegration\RuleExecutionTests.cs`。
 
@@ -317,6 +332,8 @@ T10基本软件交付覆盖说明：[181设计](../../implementation/181-t10-out
 - [x] 用独立小图穷举oracle/seed1..20差分与缩小反例验证；算法候选不证明时间窗/物理安全，A*首期不启。DTC-ROUTE-013的纯性质部分随本任务先跑，性能留T33。
 
 ### T18：每Pack耐久预约与epoch
+
+- 实施中：[207私有耐久预约软件片](../../implementation/207-t18-private-durable-reservations.md)，尚未验收；沿用两Pack私有内核，真实MySQL全资源事务/lease/epoch、跨版物理域及Unknown保护。只具名虚拟参数与安全未派发释放，无生产Ready/物理控制或PAGE授权接线，以下父项未勾选。
 
 **Files:** Stacker和FourWay分别的`Infrastructure\Routing\{ReservationLedger.cs,WriterLeaseStore.cs,GrantTransaction.cs}`及各自EF配置/迁移；`tests\Modules\Routing\ReservationConcurrencyTests.cs`；`clients\ops-web\src\features\route\ReservationsPanel.vue`。
 

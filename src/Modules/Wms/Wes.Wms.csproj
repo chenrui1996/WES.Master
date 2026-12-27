@@ -3,6 +3,9 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
   </PropertyGroup>
   <ItemGroup>
+    <ProjectReference Include="..\Orchestration\Contracts\Wes.Orchestration.Contracts.csproj" />
+  </ItemGroup>
+  <ItemGroup>
     <PackageReference Include="MySql.EntityFrameworkCore" Version="10.0.7" />
     <PackageReference Include="MySql.Data" Version="9.7.0" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.7">

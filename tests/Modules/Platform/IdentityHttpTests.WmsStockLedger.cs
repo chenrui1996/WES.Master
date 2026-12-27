@@ -121,6 +121,8 @@ public sealed partial class IdentityHttpTests
     [InlineData("?correlationId=bad")]
     [InlineData("?kind=-1")]
     [InlineData("?kind=5")]
+    [InlineData("?kind=2147483647")]
+    [InlineData("?kind=2147483648")]
     [InlineData("?kind=Receipt")]
     [InlineData("?batch=%20Batch")]
     [InlineData("?from=2026-01-01T00:00:00.0000001Z")]
@@ -137,6 +139,27 @@ public sealed partial class IdentityHttpTests
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
+    [Theory]
+    [InlineData(0, 1)]
+    [InlineData(1, 0)]
+    [InlineData(2, 0)]
+    [InlineData(3, 0)]
+    [InlineData(4, 0)]
+    public async Task WmsStockLedgerAcceptsEveryApprovedNumericKindWithoutReturningOtherKinds(int kind, int expectedRows)
+    {
+        await StockLedgerHostAsync();
+        using var response = await _client.GetAsync($"/api/wms/ledger?kind={kind}");
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("no-store", response.Headers.CacheControl?.ToString());
+        var page = await response.Content.ReadFromJsonAsync<JsonElement>();
+        var rows = page.GetProperty("rows").EnumerateArray().ToArray();
+        Assert.Equal(expectedRows, rows.Length);
+        Assert.All(rows, row => Assert.Equal(kind, row.GetProperty("kind").GetInt32()));
+        await using var owner = OpenWmsMasterData();
+        Assert.Single(await owner.Postings.ToListAsync());
+        Assert.Single(await owner.Entries.ToListAsync());
+    }
+
     [Fact]
     public async Task WmsStockLedgerFiltersActualDimensionsAndPostingSourcesBeforePaging()
     {
@@ -146,7 +169,7 @@ public sealed partial class IdentityHttpTests
         using var response = await _client.GetAsync($"/api/wms/ledger?warehouseId={balance.WarehouseId:D}&locationId={balance.LocationId:D}&itemId={balance.ItemId:D}&containerId={balance.ContainerId:D}&batch=Batch&sourceDocumentId={posting.SourceDocumentId:D}&correlationId={posting.CorrelationId:D}&kind=0&from={Uri.EscapeDataString(posting.OccurredAt.ToString("O"))}");
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Single((await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("rows").EnumerateArray());
-        foreach (var query in new[] { "batch=batch", $"sourceDocumentId={Guid.NewGuid():D}", "kind=1", "kind=2", "kind=3", "kind=4", $"before={Uri.EscapeDataString(posting.OccurredAt.ToString("O"))}" })
+        foreach (var query in new[] { "batch=batch", $"sourceDocumentId={Guid.NewGuid():D}", "kind=1", $"before={Uri.EscapeDataString(posting.OccurredAt.ToString("O"))}" })
         {
             using var empty = await _client.GetAsync("/api/wms/ledger?" + query);
             Assert.Equal(HttpStatusCode.OK, empty.StatusCode);

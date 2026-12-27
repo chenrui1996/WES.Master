@@ -5,7 +5,7 @@ using MySql.EntityFrameworkCore.Extensions;
 namespace Wes.Notifications.Infrastructure.Persistence;
 
 /// <summary>Notifications-owned storage scoped to one tenant supplied by trusted application code.</summary>
-public sealed class NotificationsDbContext(DbContextOptions<NotificationsDbContext> options, Guid tenantId) : DbContext(options)
+public sealed partial class NotificationsDbContext(DbContextOptions<NotificationsDbContext> options, Guid tenantId) : DbContext(options)
 {
     /// <summary>Gets the fixed nonempty owner tenant; never derived from an untrusted request body.</summary>
     public Guid TenantId { get; } = tenantId != Guid.Empty
@@ -48,6 +48,8 @@ public sealed class NotificationsDbContext(DbContextOptions<NotificationsDbConte
             property.SetMaxLength(36);
         }
         ConfigureConsole(builder);
+        ConfigureAnnouncements(builder);
+        ConfigureJobs(builder);
     }
 
     /// <inheritdoc />
@@ -73,6 +75,8 @@ public sealed class NotificationsDbContext(DbContextOptions<NotificationsDbConte
 
     private void ValidateFacts()
     {
+        ValidateAnnouncements();
+        ValidateJobs();
         foreach (var entry in ChangeTracker.Entries<AlarmOccurrenceEntity>())
         {
             if (entry.State is EntityState.Modified or EntityState.Deleted)
@@ -128,7 +132,8 @@ public sealed class NotificationsDbContext(DbContextOptions<NotificationsDbConte
         var ownerLock = builder.Entity<AlarmConsoleLockEntity>();
         ownerLock.ToTable("ntf_alarm_console_locks").HasKey(item => item.TenantId);
         ownerLock.HasQueryFilter(item => item.TenantId == TenantId);
-        foreach (var entity in builder.Model.GetEntityTypes().Where(entity => entity.ClrType != typeof(AlarmOccurrenceEntity)))
+        foreach (var entity in new[] { alarm.Metadata, membership.Metadata, delivery.Metadata, attempt.Metadata,
+                     operation.Metadata, audit.Metadata, ownerLock.Metadata })
         {
             foreach (var property in entity.GetProperties())
             {

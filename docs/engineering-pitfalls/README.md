@@ -1,5 +1,15 @@
 # 开发与测试踩坑知识库
 
+2026-11-17 T16隔离虚拟执行更新既有GEN-005/006：[206](../implementation/206-t16-virtual-semantic-execution-tests.md)记录独立effect与owner失败边界、真实32步/边沿/多观测、并发Advance与Query/输入串行、超时后显式原query和monitor后read。两轮保留RED分别12/8失败，独立MySQL169、模块/领域30、架构29、Route228及Release/格式/EF通过；不新增编号，不代签真实设备/完整T16。
+
+2026-11-17 T15实际WMS集成更新既有GEN-005/006：[204](../implementation/204-t15-wms-transport-integration-tests.md)记录五组审查缺口、原身份混合冲突/actor绑定/配置共享校验、最终位置提交前核验、ACK完整metadata及提交间隙/成功ack后重复协调。9例7行为RED/2原GREEN，独立MySQL132、领域25/架构29、Release0/0/双owner本地EF无漂移通过；无新增编号，不把显式进程内真实owner/库存事务测试当Pack/物理证据或全部T15验收。
+
+2026-11-17 T15耐久续片更新既有INF-005/009、GEN-005/006：[202](../implementation/202-t15-durable-transport-owner-tests.md)记录完整双Leg派发唯一键、clean tracker旧版本、重复同步/新claim、原完成身份、PAD SPACE与损坏计划的RED/GREEN，以及实际派发SQL保存后取消/故障回滚补证。最终独立MySQL44、领域25、架构29、Release0/0和本地EF10.0.7无漂移通过；Down仅审阅，无新增编号，不代签可信Pack/WMS接线、现场或HARD-11/12根因修复。
+
+2026-11-17 T15领域首片更新既有GEN-005/006：[200](../implementation/200-t15-transport-domain-core-tests.md)记录6项审查缺口的行为RED/GREEN、运行时交接身份、未派发取消、独立序列和丢失进度边界。最终运输19/联合入库领域25、架构29及Release0/0通过；无新增编号，不代签持久化、可信反馈或HARD-11/12根因修复。
+
+2026-11-04 Jobs手动基本子片更新既有INF-009与GEN-006：[198](../implementation/198-t14-jobs-basic-tests.md)记录真实MySQL逻辑fire唯一身份及600请求/630Unknown/实际观察停止的RED/GREEN、准确post-save撤权检查。没有新增编号或代签HARD-11/HARD-12根因修复。
+
 - 状态：实施中，持续维护；首次整理：2026-10-28。
 - Owner：当前工作包实施者记录，评审者复核；跨模块规则由对应 canonical 文档 owner 决策。
 - 范围：WES.Master 实现中已发现的问题，以及已批准但容易误用的默认值和通用边界。不是新的业务规则来源，也不替代设计、ADR、测试证据或 TodoList。
@@ -28,6 +38,10 @@
 2026-10-29 T12实际开发补录：[DEF-016](01-defaults-and-boundaries.md#def-016-正则尾锚和类型校验不等于完整字符串或必填)的正则尾换行/required空白7项RED/GREEN；[GEN-006](03-development-and-testing.md#gen-006-验证准确门槛和副作用不能只看http成功)补错误path索引1项RED/GREEN与100字段/节点真实容量，GEN-007补本地PowerShell文档检查显式UTF-8。证据见[188](../implementation/188-t12-definition-validation-core-tests.md)，新增1条后合计48条；不改变此前外部经验待核验状态。
 
 ## 条目约定
+
+2026-11-03公告续片更新既有INF-001/004/009、GEN-002/006：多角色Guid参数绑定、Host provider类型边界、EF约定重复collation/实际DDL类型、真实父子Unknown及fixture失败与行为RED区分。公告MySQL37/关联122、最终HTTP103（含三套实际HTTPS/MySQL浏览器）、前端1415通过，重叠不合计；完整证据见[196](../implementation/196-t14-announcements.md)。没有新增条目ID，总数仍48；未扩大外部经验/其他Provider核验范围。
+
+2026-11-02缓存能力片更新GEN-003/006，见[195](../implementation/195-t14-cache-diagnostics.md)：HARD-10非法枚举测试基线已先复现后修正，HARD-11本次未复现但根因未明。新增fixture缺header导致登录400与真正缺路由404明确区分；5秒预算/取消传递、实际HTTPS浏览器及字段/投影验证有分别证据，无新增条目ID。
 
 2026-11-01 T14控制台续片补录既有INF-004/009、GEN-003/004/006：生成迁移格式门禁、真实浏览器版本类型不一致、Platform16字段上限/全批次creator交集，以及转义后receipt容量预防性验证；失败与GREEN分别记录于[194](../implementation/194-t14-alarm-console-tests.md)。Modules全回归两项原基线失败及窄复测保留在HARD-10/11；没有新增条目ID，不把预防性容量测试写成已复现失败或把focused绿灯写成全套通过。
 

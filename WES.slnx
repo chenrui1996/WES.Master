@@ -5,6 +5,10 @@
     <Project Path="src/Modules/Wms/Wes.Wms.csproj" />
     <Project Path="src/Modules/WorkflowForm/Wes.WorkflowForm.csproj" />
     <Project Path="src/Modules/Notifications/Wes.Notifications.csproj" />
+    <Project Path="src/Modules/Orchestration/Wes.Orchestration.csproj" />
+    <Project Path="src/Modules/Orchestration/Contracts/Wes.Orchestration.Contracts.csproj" />
+    <Project Path="src/Modules/DeviceIntegration/Wes.DeviceIntegration.csproj" />
+    <Project Path="src/Modules/DeviceIntegration/Contracts/Wes.DeviceIntegration.Contracts.csproj" />
     <Project Path="src/Modules/Wcs/FourWay/Route/Wes.Wcs.FourWay.Route.csproj" />
     <Project Path="src/Modules/Wcs/Stacker/Route/Wes.Wcs.Stacker.Route.csproj" />
   </Folder>

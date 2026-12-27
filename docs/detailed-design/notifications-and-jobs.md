@@ -20,6 +20,12 @@
 
 ## 2. 功能与契约
 
+T14 Jobs手动首子片见[197](../implementation/197-t14-jobs-basic-design.md)/[198](../implementation/198-t14-jobs-basic-tests.md)：FUNC-NTF-002/PAGE-NTF-004/DTC-NTF-003基本手动子集已接通。固定16字段当前All读/独立动作权限，无自动grant，当前发起会话不是后台服务账号。定义启停、独立手动入队/执行claim、永久原操作/审计、600取消请求/630Unknown保留跨修订保护与实际观察停止后终态、严格默认关闭HTTP和具名/jobs已验证；139owner/90HTTP及实际HTTPS浏览器/29架构/1438前端与严格构建、Release0/0通过。基本列表按状态显示观察进度、无实时百分比；自动Quartz/服务主体/schedule/timezone/misfire/DST/集群及丢失claim独立对账保持gated，不整体代签T14或全部UI/DTC。
+
+T14公告基本链路见[196](../implementation/196-t14-announcements.md)：FUNC-NTF-004/PAGE-NTF-005/DTC-NTF-006基本子集已接通。Draft可修订，Published内容/受众冻结，Withdrawn保留历史及不可变操作审计；当前Platform精确部门∩（用户∪有效角色成员）在SQL分页前过滤，字段/角色/部门读取后复验，过期/撤回不作为当前feed返回。管理All完整13字段与独立动作16字段，个人6字段不泄露selectors；开关独立默认false、无默认grant。基本卡片/显式分页、UUID受众输入、纯文本预览/原键Unknown、离线个人内容清除已实现；无候选选择器、密集表/审计timeline、实时推送或PDA客户端。最终门禁及剩余范围以196为准，不代签完整父T14。
+
+T14只读缓存能力诊断见[195](../implementation/195-t14-cache-diagnostics.md)：PAGE-NTF-006基本只读页面与独立默认关闭API已实现验证，当前`notifications.cache.read` All四字段`Owner/Kind/State/ObservedAt`前后复验，无自动grant。无注册检查明确Disabled，实际失败Unavailable；固定两行全字段必显，状态本地筛选，无分页/可选列/创建或写入CTA。关联HTTP/实际HTTPS浏览器88、最终缓存18、前端1358、架构29及Release0/0通过，重叠不合计。真实缓存适配、domain投影/年龄/重建及安全降级仍待办，不整体关闭FUNC-NTF-005/DTC-NTF-007或T14。
+
 T14控制台续片见[193](../implementation/193-t14-alarm-console-design.md)/[194](../implementation/194-t14-alarm-console-tests.md)：已实现PAGE-NTF-001/002基本固定投影列表/详情、显式分页与预览/原键Unknown恢复，独立默认关闭HTTP、30秒聚合/高危即时、当前权限、人工源清除/静默和耐久InApp。读取全字段19/11、动作全projection加OperationId/ExpectedVersion/Reason、投递再交告警read；无Occurrences/Attempts合成字段。扩展密集表/筛选/列偏好、地图/问题跳转、受众偏好和真实渠道仍待后续，不以基本页面代签全部UI/DTC。普通InApp查询驱动、无推送worker；最终验证状态见194，以下原片缺口为历史而非本续片最新状态。
 
 T14原始occurrence接收已有[191](../implementation/191-t14-durable-alarm-occurrences.md)/[192](../implementation/192-t14-durable-alarm-occurrences-tests.md)：仅FUNC-NTF-003步骤1的内部tenant owner、每event事实、长期源identity精确重放/冲突、并发唯一和immutable守卫、UTC源精度；MySQL44/联合66、架构29通过。PAGE-NTF-001/002、30秒聚合/高危即时、源认证/当前用户权限、确认/清除/静默、delivery/真实渠道均未接通；不能把原事实持久化代签DTC-NTF-004/VAL-06全生命周期。

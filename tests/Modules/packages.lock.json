@@ -684,6 +684,17 @@
         "resolved": "0.8.6",
         "contentHash": "iP4jVLQoQmUjMU88g1WObiNr6YKZGvh4aOXn3yOJsHqZsflwRsxZPcIBvNXgjXO3vQKSLctXGLTpcBPLnWPS8A=="
       },
+      "wes.deviceintegration": {
+        "type": "Project",
+        "dependencies": {
+          "MySql.Data": "[9.7.0, )",
+          "MySql.EntityFrameworkCore": "[10.0.7, )",
+          "Wes.DeviceIntegration.Contracts": "[1.0.0, )"
+        }
+      },
+      "wes.deviceintegration.contracts": {
+        "type": "Project"
+      },
       "wes.host": {
         "type": "Project",
         "dependencies": {
@@ -701,6 +712,17 @@
           "MySql.EntityFrameworkCore": "[10.0.7, )"
         }
       },
+      "wes.orchestration": {
+        "type": "Project",
+        "dependencies": {
+          "MySql.Data": "[9.7.0, )",
+          "MySql.EntityFrameworkCore": "[10.0.7, )",
+          "Wes.Orchestration.Contracts": "[1.0.0, )"
+        }
+      },
+      "wes.orchestration.contracts": {
+        "type": "Project"
+      },
       "wes.platform": {
         "type": "Project",
         "dependencies": {
@@ -713,7 +735,8 @@
         "type": "Project",
         "dependencies": {
           "MySql.Data": "[9.7.0, )",
-          "MySql.EntityFrameworkCore": "[10.0.7, )"
+          "MySql.EntityFrameworkCore": "[10.0.7, )",
+          "Wes.Orchestration.Contracts": "[1.0.0, )"
         }
       },
       "wes.workflowform": {

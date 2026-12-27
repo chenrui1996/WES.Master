@@ -16,3 +16,7 @@ dotnet test tests/Modules -c Release --no-build --no-restore --filter 'FullyQual
 - 修改后重新编译 Modules，0 警告 0 错误。35 通过，无失败和跳过。收货正例以及 1 至 4 筛除收货、5 越界均已覆盖。
 - 七个消息汇总字段拒绝用例两轮均通过。历史登录 500 未复现，原因未明，保持开放。下次失败保留关联 ID 和脱敏错误类别，禁止记录请求密码或令牌。
 - 同次工作区前端 52 文件 1313 项通过，类型检查及 Vite 构建成功，Route 228 项通过。未执行完整 Persistence、Modules 或 Windows DPAPI 回归。
+
+## 合并说明
+
+合入 1742343 后采用其独立参数化测试 WmsStockLedgerAcceptsEveryApprovedNumericKindWithoutReturningOtherKinds，覆盖 0 至 4、响应缓存策略与账本行数。非法值保留 5 及新增的 2147483647、2147483648。原组合查询不再重复验证 2 至 4。上文 35 项结果仅对应合并前版本。

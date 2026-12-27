@@ -7,6 +7,24 @@
 
 ## 1. 范围与角色
 
+当前接续实施[207 T18各Pack私有预约](207-t18-private-durable-reservations.md)，尚无验收结果；保持内部具名虚拟范围，不新增生产Ready/物理出口或用户权限。
+
+2026-11-17 T16隔离虚拟子集见[205](205-t16-virtual-semantic-execution.md)/[206](206-t16-virtual-semantic-execution-tests.md)：两轮审查RED修复后，独立MySQL169=设备37+运输132、模块/领域30、架构29、Route228、Release0/0/格式/本地EF10.0.7无漂移。原ACK不等于观测完成；多次观测后继续原步骤、串行虚拟IO、超时后仅显式原命令对账、monitor后才read已验证。只应用wes_test Up，无Down/Host出口/物理控制。完整T16、用户授权/页面及Pack/真实驱动接线仍开；下一步T18耐久预约，不把虚拟值Promote为生产H。
+
+2026-11-17 T15实际WMS入库接线见[203](203-t15-wms-transport-integration.md)/[204](204-t15-wms-transport-integration-tests.md)：完整原envelope/身份同事务关联、最终唯一WMS移账、PendingSync修复和跨owner提交间隙恢复已验证，含成功ack后完整重复协调。审查9例7项行为RED修复，最终独立真实MySQL132（集成16/owner44/既有运输72）、领域25、架构29、Release0/0/格式/双owner本地EF无漂移通过；Route228亦通过。仅wes_test Up，无Down/生产/现场；显式内部协调不是发布器/Pack/用户HTTP页面。已进入[205隔离虚拟设备](205-t16-virtual-semantic-execution.md)，T15及全计划仍开；下方“无WMS接线”仅由本次实际入库软件子集覆盖。
+
+2026-11-17 T15耐久owner续片见[201](201-t15-durable-transport-owner.md)/[202](202-t15-durable-transport-owner-tests.md)：原计划/运行时token重建、永久原回执/审计、真实事务CAS与跨单容器保护、逐Leg派发和唯一最终Outbox已验证。审查新增20中15项行为RED，修复后独立MySQL44、领域25、架构29、Release0/0、格式/本地EF10.0.7无漂移通过；前端1438/严格构建亦通过，结果不重复累计。三迁移仅wes_test Up，Down只审阅。该片无Inbox/发布器/可信Pack或WMS接线/HTTP/页面；已进入[203实际WMS集成](203-t15-wms-transport-integration.md)，不整体关闭T15或门禁。下方199/200是此前领域历史，持久化缺口仅由本段实际子集覆盖。
+
+2026-11-17 T15领域首片见[199](199-t15-transport-domain-core.md)/[200](200-t15-transport-domain-core-tests.md)：确定性单/跨Pack规划、串行Leg、订单范围唯一交接身份、双侧证据转保管权、Unknown/取消保护、独立最终WMS同步标记已实现验证。审查6项先红后绿修复；最终运输19/联合既有入库领域25、架构29、Release0/0及格式通过，结果重叠不相加。仅纯领域项目与测试引用，无持久订单/Inbox/Outbox/CAS/跨单容器排他、受权HTTP/页面、可信Pack/WMS适配或现场出口，不整体关闭T15及DTC-BUS-001..004。T12授权、Quartz服务主体、HARD-11/12与生产/现场门禁均保持；既有未提交成果保留，未提交推送。
+
+2026-11-04 Jobs首个手动基本子片见[197](197-t14-jobs-basic-design.md)/[198](198-t14-jobs-basic-tests.md)：注册定义、耐久手动入队/claim/永久receipt/audit与跨修订Unknown保护、当前会话显式runner及默认关闭HTTP/具名`/jobs`已验证。owner139（Jobs17）、HTTP/实际HTTPS浏览器90（Jobs22）、架构29、前端1438/严格构建、Release0/0与EF无漂移通过；只在授权wes_test应用新迁移Up，Down仅生成审阅。不是完整T14或自动Quartz/后台服务主体/跨节点终止对账验收；原公告/缓存未提交成果、HARD-11/HARD-12调查、T12及生产/现场许可门禁不变。下方196完整套件数字为历史，不与本片定向结果重复累计。
+
+2026-11-04续轮复验见[196续验](196-t14-announcements.md#continuation-verification-2026-11-04)：保留原公告/缓存未提交成果，完整真实MySQL Persistence1726、完整Modules1425（含实际HTTPS/MySQL公告/告警浏览器）、Route228、架构29、前端54文件1415及严格构建通过，Release全解0警告0错误、Notifications EF无漂移。定向Notifications122/HTTP15分别是完整套件子集、不重复累计。首个Modules运行中断且缺完整日志/TRX，两项报告失败在定向/完整复跑均未复现，不能标根因修复，见HARD-12；没有新增业务功能或据此关闭HARD-11根因、Jobs、T12管理门禁及全项目验收。
+
+2026-11-03 T14公告基本续片见[196](196-t14-announcements.md)：独立Notifications owner、草稿/修订/发布/撤回、永久receipt/audit、当前Platform受众与字段授权、有效期和显式PDA feed及具名页面已接通。真实MySQL关联122（公告37）、前端1415及严格构建、实际HTTPS/MySQL公告浏览器通过；最终HTTP/发布门禁见196，结果重叠不合计。新迁移只在授权wes_test应用，开关默认false、无自动grant；下一主体为Jobs。没有真实渠道、缓存运行/重建、候选/密集/PDA客户端及父T14完整验收，HARD-11根因、T12管理门禁和生产/现场许可不变。下方195及更早数字为历史切片证据，不代表公告尚未实施。
+
+2026-11-02 T14只读缓存能力片按[195](195-t14-cache-diagnostics.md)已实现验证：独立默认关闭HTTP、当前All四字段在实际检查前后复验、固定两行安全投影及具名只读页面。未注册能力Disabled、实际失败Unavailable，5秒超时503/取消传递，无key/健康原文或控制入口。关联HTTP及两套实际HTTPS/MySQL浏览器88通过，最终扩展缓存18、前端1358、架构29、Release0/0/严格前端构建通过；重叠不相加。HARD-10修正并覆盖合法0..4与真正非法边界，不改WMS业务；HARD-11本次未复现但根因未明。没有缓存运行适配、投影/重建、Jobs/公告或父DTC完整验收，无迁移/生产/现场许可；T12原管理门禁不变。
+
 2026-11-01 T14控制台续片按[193](193-t14-alarm-console-design.md)/[194](194-t14-alarm-console-tests.md)实现聚合、当前字段/creator/部门授权、版本化确认/人工源清除/普通静默、独立InApp投递与两张基本页面。每个原事实保留；High/Critical即时不可静默；普通Pending由最多100条受权投递查询驱动，不是后台推送。新权限不自动grant、HTTP独立默认false；实际最终验证状态见194。设备源认证/恢复、邮件/SignalR、Jobs/公告/缓存及完整父DTC仍未完成；三项新迁移仅wes_test，生产/现场许可与T12管理门禁不变。以下191/192数字为原事实历史，不与续片重复相加。
 
 2026-11-01 T14独立原事实接收子片按[191](191-t14-durable-alarm-occurrences.md)/[192](192-t14-durable-alarm-occurrences-tests.md)已实现验证：Notifications内部owner、长期源身份、全输入重放/冲突、每event保留、唯一键竞争和完整不可变/tenant守卫，UTC源ticks与接收微秒。实际本片MySQL44、联合Workflow22共66、架构29通过；ambient事务与Provider漏collation分别1/2项RED后修复。新owner表及历史只在wes_test应用，不碰旧账/其他owner；无HTTP/UI/worker/源认证/投递/确认清除，父T14未完成，T12管理门禁与T13/T15依赖保留，生产/现场许可不变。

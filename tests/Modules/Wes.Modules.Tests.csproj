@@ -15,5 +15,8 @@
     <ProjectReference Include="..\..\src\Host\Wes.Host.csproj" />
     <ProjectReference Include="..\..\src\Modules\Wms\Wes.Wms.csproj" />
     <ProjectReference Include="..\..\src\Modules\WorkflowForm\Wes.WorkflowForm.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Orchestration\Wes.Orchestration.csproj" />
+    <ProjectReference Include="..\..\src\Modules\DeviceIntegration\Wes.DeviceIntegration.csproj" />
+    <ProjectReference Include="..\..\src\Modules\DeviceIntegration\Contracts\Wes.DeviceIntegration.Contracts.csproj" />
   </ItemGroup>
 </Project>

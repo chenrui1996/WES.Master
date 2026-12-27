@@ -173,3 +173,7 @@ INF-007 补证：[197a](../implementation/197a-isolated-regression.md)。Docker 
 ### INF-007 补证：候选包启动环境
 
 [209](../implementation/209-windows-candidate.md) 实测 Linux Production 缺密钥目录时在宿主启动阶段拒绝服务，即使业务入口未打开。Linux Testing 冒烟只能证明 DLL 启动及健康保护，不能替代 Windows DPAPI 验收。日志不得包含密钥内容。
+
+### INF-002 补证：锁定占位与历史
+
+[210](../implementation/210-t18-authority-history.md) 中两个 Pack 均复现权威行丢失后重新领取 epoch 1。INSERT 占位加 FOR UPDATE 只解决并发，无法区分首次初始化与历史丢失。必须在锁内、重放判断前检查同范围历史，异常时回滚占位。四项失败修复后预约 58 项通过。

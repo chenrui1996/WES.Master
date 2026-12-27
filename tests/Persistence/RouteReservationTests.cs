@@ -36,6 +36,44 @@ public sealed class RouteReservationTests
     }
 
     [Theory]
+    [InlineData("Stacker", false)]
+    [InlineData("Stacker", true)]
+    [InlineData("FourWay", false)]
+    [InlineData("FourWay", true)]
+    [Trait("CaseId", "TC-T18-RES-06")]
+    public async Task MissingAuthorityCannotReuseEpochOrCommitBootstrapOnReplay(string packName, bool replay)
+    {
+        var harness = Harness.Create(packName);
+        await using var scope = await TestScope.OpenAsync(harness);
+        var operation = Guid.NewGuid();
+        await using (var database = scope.Open())
+        {
+            var owner = harness.OpenOwner(database, scope.Config, ActorId, WriterId, scope.Clock);
+            Assert.Equal("Acquired", (await harness.Acquire(owner, operation)).Decision);
+        }
+        var before = await ReadState(scope, harness);
+        // Simulate loss of just the authority row in this isolated tenant.
+        var sql = packName == "Stacker"
+            ? "DELETE FROM stk_route_authorities WHERE TenantId = {0} AND PackId = {1}"
+            : "DELETE FROM fw_route_authorities WHERE TenantId = {0} AND PackId = {1}";
+        await using (var database = scope.Open())
+            Assert.Equal(1, await database.Database.ExecuteSqlRawAsync(sql, [scope.TenantId.ToByteArray(), harness.PackId]));
+
+        await using (var database = scope.Open())
+        {
+            var owner = harness.OpenOwner(database, scope.Config, ActorId, WriterId, scope.Clock);
+            var result = await harness.Acquire(owner, replay ? operation : Guid.NewGuid());
+            Assert.Equal("Rejected", result.Decision);
+            Assert.Equal("InvalidAuthorityHistory", result.Failure);
+        }
+        var after = await ReadState(scope, harness);
+        Assert.Null(after.Authority);
+        Assert.Equal(before.Receipts, after.Receipts);
+        Assert.Equal(before.Audits, after.Audits);
+        Assert.Equal(0, after.Grants);
+    }
+
+    [Theory]
     [InlineData("Stacker")]
     [InlineData("FourWay")]
     [Trait("CaseId", "TC-T18-RES-05")]
@@ -896,12 +934,15 @@ public sealed class RouteReservationTests
         await using var scope = await TestScope.OpenAsync(harness);
         var lease = await AcquireAsync(scope, harness);
         var candidate = harness.BuildCandidate("MV1", FixtureNow);
-        var malformed = candidate with { Plan = candidate.Plan switch
+        var malformed = candidate with
         {
-            Wes.Wcs.Stacker.Routing.RoutePlan plan => plan with { Input = null! },
-            Wes.Wcs.FourWay.Routing.RoutePlan plan => plan with { Input = null! },
-            _ => throw new InvalidOperationException()
-        }};
+            Plan = candidate.Plan switch
+            {
+                Wes.Wcs.Stacker.Routing.RoutePlan plan => plan with { Input = null! },
+                Wes.Wcs.FourWay.Routing.RoutePlan plan => plan with { Input = null! },
+                _ => throw new InvalidOperationException()
+            }
+        };
         Assert.Equal("Rejected", (await GrantAsync(scope, harness, malformed, lease.Epoch!.Value, Guid.NewGuid())).Decision);
         Assert.Throws<ArgumentException>(() => harness.OpenOwner(scope.Open(), scope.Config, ActorId, "bad\nwriter", scope.Clock));
         Assert.Equal(0, (await ReadState(scope, harness)).Grants);
@@ -931,19 +972,19 @@ public sealed class RouteReservationTests
             Assert.Equal("RecoveryRequired", (await harness.CompleteRecovery(owner, Guid.NewGuid(), lease.Epoch.Value)).Decision);
         }
         foreach (var target in new[] { "Released", "Resolved", "Reserved" })
-        for (var overload = 0; overload < 4; overload++)
-        {
-            await using var database = scope.Open();
-            await using var transaction = await database.Database.BeginTransactionAsync();
-            using (BeginOwnerMutation(database))
+            for (var overload = 0; overload < 4; overload++)
             {
-                if (database is Wes.Wcs.Stacker.Routing.Persistence.RouteReservationDbContext stk)
-                    (await stk.Grants.SingleAsync()).Status = target;
-                else
-                    (await ((Wes.Wcs.FourWay.Routing.Persistence.RouteReservationDbContext)database).Grants.SingleAsync()).Status = target;
-                await Assert.ThrowsAsync<InvalidOperationException>(() => SaveOverload(database, overload));
+                await using var database = scope.Open();
+                await using var transaction = await database.Database.BeginTransactionAsync();
+                using (BeginOwnerMutation(database))
+                {
+                    if (database is Wes.Wcs.Stacker.Routing.Persistence.RouteReservationDbContext stk)
+                        (await stk.Grants.SingleAsync()).Status = target;
+                    else
+                        (await ((Wes.Wcs.FourWay.Routing.Persistence.RouteReservationDbContext)database).Grants.SingleAsync()).Status = target;
+                    await Assert.ThrowsAsync<InvalidOperationException>(() => SaveOverload(database, overload));
+                }
             }
-        }
         Assert.Contains("Unknown", (await ReadState(scope, harness)).Statuses);
     }
 
@@ -1087,16 +1128,24 @@ public sealed class RouteReservationTests
                     Resources = map.Definition.Resources.Select(row => row with { Id = Swap(row.Id) }).ToImmutableArray(),
                     Edges = map.Definition.Edges.Select(row => row with { ResourceIds = row.ResourceIds.Select(Swap).ToImmutableArray() }).ToImmutableArray()
                 });
-                return candidate with { Topology = stk, Plan = Wes.Wcs.Stacker.Routing.DijkstraPlanner.Plan(stk,
-                    ((Wes.Wcs.Stacker.Routing.RoutePlan)candidate.Plan).Input) };
+                return candidate with
+                {
+                    Topology = stk,
+                    Plan = Wes.Wcs.Stacker.Routing.DijkstraPlanner.Plan(stk,
+                    ((Wes.Wcs.Stacker.Routing.RoutePlan)candidate.Plan).Input)
+                };
             case Wes.Wcs.FourWay.Routing.Topology map:
                 var fw = Wes.Wcs.FourWay.Routing.Topology.Create(map.Definition with
                 {
                     Resources = map.Definition.Resources.Select(row => row with { Id = Swap(row.Id) }).ToImmutableArray(),
                     Edges = map.Definition.Edges.Select(row => row with { ResourceIds = row.ResourceIds.Select(Swap).ToImmutableArray() }).ToImmutableArray()
                 });
-                return candidate with { Topology = fw, Plan = Wes.Wcs.FourWay.Routing.DijkstraPlanner.Plan(fw,
-                    ((Wes.Wcs.FourWay.Routing.RoutePlan)candidate.Plan).Input) };
+                return candidate with
+                {
+                    Topology = fw,
+                    Plan = Wes.Wcs.FourWay.Routing.DijkstraPlanner.Plan(fw,
+                    ((Wes.Wcs.FourWay.Routing.RoutePlan)candidate.Plan).Input)
+                };
             default: throw new InvalidOperationException();
         }
     }
@@ -1108,13 +1157,21 @@ public sealed class RouteReservationTests
             case Wes.Wcs.Stacker.Routing.Topology map:
                 var stk = Wes.Wcs.Stacker.Routing.Topology.Create(map.Definition with
                 { Edges = map.Definition.Edges.Select(edge => edge with { Capacity = 1 }).ToImmutableArray() });
-                return candidate with { Topology = stk, Plan = Wes.Wcs.Stacker.Routing.DijkstraPlanner.Plan(stk,
-                    ((Wes.Wcs.Stacker.Routing.RoutePlan)candidate.Plan).Input) };
+                return candidate with
+                {
+                    Topology = stk,
+                    Plan = Wes.Wcs.Stacker.Routing.DijkstraPlanner.Plan(stk,
+                    ((Wes.Wcs.Stacker.Routing.RoutePlan)candidate.Plan).Input)
+                };
             case Wes.Wcs.FourWay.Routing.Topology map:
                 var fw = Wes.Wcs.FourWay.Routing.Topology.Create(map.Definition with
                 { Edges = map.Definition.Edges.Select(edge => edge with { Capacity = 1 }).ToImmutableArray() });
-                return candidate with { Topology = fw, Plan = Wes.Wcs.FourWay.Routing.DijkstraPlanner.Plan(fw,
-                    ((Wes.Wcs.FourWay.Routing.RoutePlan)candidate.Plan).Input) };
+                return candidate with
+                {
+                    Topology = fw,
+                    Plan = Wes.Wcs.FourWay.Routing.DijkstraPlanner.Plan(fw,
+                    ((Wes.Wcs.FourWay.Routing.RoutePlan)candidate.Plan).Input)
+                };
             default: throw new InvalidOperationException();
         }
     }

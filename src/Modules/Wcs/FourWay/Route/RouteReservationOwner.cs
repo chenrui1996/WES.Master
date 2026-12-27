@@ -45,6 +45,7 @@ public sealed class RouteReservationOwner
         EnsureIndependentUnitOfWork();
         await using var transaction = await _database.Database.BeginTransactionAsync(IsolationLevel.ReadCommitted, cancellationToken);
         var authority = await LockAndReloadAuthorityAsync(cancellationToken);
+        if (authority is null) return Rejected("InvalidAuthorityHistory");
         var now = CurrentUtcTicks();
         var body = Serialize(new { WriterId, Policy = _configuration });
         var replay = await FindReceiptAsync(operationId, "AcquireWriter", PackId, body, cancellationToken);
@@ -107,6 +108,7 @@ public sealed class RouteReservationOwner
         EnsureIndependentUnitOfWork();
         await using var transaction = await _database.Database.BeginTransactionAsync(IsolationLevel.ReadCommitted, cancellationToken);
         var authority = await LockAndReloadAuthorityAsync(cancellationToken);
+        if (authority is null) return Rejected("InvalidAuthorityHistory");
         var now = CurrentUtcTicks();
         var receiptReplay = await FindReceiptAsync(operationId, "Grant", requestId.ToString("D"), body!, cancellationToken);
         if (receiptReplay is not null)
@@ -255,6 +257,7 @@ public sealed class RouteReservationOwner
         EnsureIndependentUnitOfWork();
         await using var transaction = await _database.Database.BeginTransactionAsync(IsolationLevel.ReadCommitted, cancellationToken);
         var authority = await LockAndReloadAuthorityAsync(cancellationToken);
+        if (authority is null) return Rejected("InvalidAuthorityHistory");
         var now = CurrentUtcTicks();
         var replay = await FindReceiptAsync(operationId, "Release", tokenId.ToString("D"), body, cancellationToken);
         if (replay is not null)
@@ -310,6 +313,7 @@ public sealed class RouteReservationOwner
         EnsureIndependentUnitOfWork();
         await using var transaction = await _database.Database.BeginTransactionAsync(IsolationLevel.ReadCommitted, cancellationToken);
         var authority = await LockAndReloadAuthorityAsync(cancellationToken);
+        if (authority is null) return Rejected("InvalidAuthorityHistory");
         var now = CurrentUtcTicks();
         var replay = await FindReceiptAsync(operationId, "ProtectUnknown", tokenId.ToString("D"), body, cancellationToken);
         if (replay is not null)
@@ -360,6 +364,7 @@ public sealed class RouteReservationOwner
         EnsureIndependentUnitOfWork();
         await using var transaction = await _database.Database.BeginTransactionAsync(IsolationLevel.ReadCommitted, cancellationToken);
         var authority = await LockAndReloadAuthorityAsync(cancellationToken);
+        if (authority is null) return Rejected("InvalidAuthorityHistory");
         var now = CurrentUtcTicks();
         var replay = await FindReceiptAsync(operationId, "CompleteRecovery", PackId, body, cancellationToken);
         if (replay is not null)
@@ -388,7 +393,7 @@ public sealed class RouteReservationOwner
         return result;
     }
 
-    private async Task<RouteAuthorityEntity> LockAndReloadAuthorityAsync(CancellationToken cancellationToken)
+    private async Task<RouteAuthorityEntity?> LockAndReloadAuthorityAsync(CancellationToken cancellationToken)
     {
         var tenantBytes = TenantId.ToByteArray();
         await _database.Database.ExecuteSqlRawAsync(
@@ -402,8 +407,22 @@ public sealed class RouteReservationOwner
             .AsNoTracking()
             .SingleAsync(cancellationToken);
         _database.ChangeTracker.Clear();
-        return await _database.Authorities.IgnoreQueryFilters().AsTracking()
+        var authority = await _database.Authorities.IgnoreQueryFilters().AsTracking()
             .SingleAsync(row => row.TenantId == TenantId && row.PackId == PackId, cancellationToken);
+
+        // Epoch zero is a bootstrap placeholder. Never restart fencing while scoped history survives.
+        if (authority.Epoch > 0) return authority;
+        if (authority.Epoch < 0 || authority.WriterId is not null || authority.LeaseExpiresUtcTicks is not null
+            || authority.Ready || authority.RecoveryRequired
+            || await _database.OperationReceipts.AnyAsync(cancellationToken)
+            || await _database.Audits.AnyAsync(cancellationToken)
+            || await _database.Grants.AnyAsync(cancellationToken)
+            || await _database.Occurrences.AnyAsync(cancellationToken)
+            || await _database.Protections.AnyAsync(cancellationToken)
+            || await _database.Maps.AnyAsync(cancellationToken))
+            return null;
+
+        return authority;
     }
 
     private async Task<RouteReservationResult?> FindReceiptAsync(

@@ -216,3 +216,5 @@ dotnet format WES.slnx --no-restore --verify-no-changes
 在无同级 Seven.Master 的独立检出中，运行 `bash scripts/check-isolated.sh --smoke` 验证 MySQL 测试环境。完整命令、平台限制及清理见[隔离回归说明](docs/implementation/197a-isolated-regression.md)。
 
 跨端开发、仓库同步及验证命令见[云开发环境](docs/implementation/208-cloud-development.md)。
+
+[Windows 测试候选包及首次部署验收条件](docs/implementation/209-windows-candidate.md)。

@@ -169,3 +169,7 @@ INF-004 补证：[196a](../implementation/196a-locked-restore.md)。Host 新增�
 INF-004 跨平台补证：[198a](../implementation/198a-project-paths.md)。MSBuild 接受两种目录分隔符，Linux Path.Combine 不解析反斜杠。构造测试文件与解析 Include 时均需采用本机分隔符，再校验边界。
 
 INF-007 补证：[197a](../implementation/197a-isolated-regression.md)。Docker vfs 后端每个实例可复制整层镜像。并行建库曾触发 ENOSPC，按实例串行释放后隔离连接测试 23 项通过。此现象与历史登录 500 无已证实因果。
+
+### INF-007 补证：候选包启动环境
+
+[209](../implementation/209-windows-candidate.md) 实测 Linux Production 缺密钥目录时在宿主启动阶段拒绝服务，即使业务入口未打开。Linux Testing 冒烟只能证明 DLL 启动及健康保护，不能替代 Windows DPAPI 验收。日志不得包含密钥内容。

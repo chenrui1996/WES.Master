@@ -250,3 +250,7 @@ REQ-ROUTE-029 → ROUTE-TC-041/042 → TC-T18-RES-06 → [写入者状态完整�
 T18 RES-02 的 [215 独立交叉口回归](implementation/215-t18-intersection.md) 对应 IntersectionAloneBlocksOverlappingRoutesWithDisjointEndpoints，覆盖两 Pack 的交叉口冲突、拒绝无副作用和零缓冲相邻窗口。
 
 ROUTE-TC-016 的[四向车几何前置检查](implementation/216-fourway-route-migration.md)由 TrackCoverageTests 验证，包括无节点交叉、物理域别名和独立小网格对照。未覆盖设备时序。
+
+### FourWay 虚拟调度
+
+[217](implementation/217-fourway-fleet.md) 对应 tests/Route/FleetTests。ROUTE-TC-016、030..033 的子集由交叉、并行、换位、让行、取消与绕行覆盖；034 的子集由等待权重超过新任务覆盖；035、036、038 的子集由未知动作、恢复、服务令牌与位置独立确认覆盖。未覆盖生产派发与现场反馈。

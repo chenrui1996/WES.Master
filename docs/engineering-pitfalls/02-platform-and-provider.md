@@ -189,3 +189,7 @@ INF-002 补证：[211](../implementation/211-t18-authority-validation.md)。锁�
 [215](../implementation/215-t18-intersection.md) 验证单个物理域时采用不同边、不同端点的两条路径。保持时窗不变，只替换交叉资源做对照，避免把无效候选或其他资源冲突误判为交叉口保护。
 
 [216](../implementation/216-fourway-route-migration.md) 两条轴向长边的端点可完全不同，交点也可以没有节点。检查三维闭区间并比较物理域，不能只比较节点名、逻辑资源名或平面投影。
+
+### 虚拟调度的日志与外部服务
+
+[217](../implementation/217-fourway-fleet.md) 回归发现默认 ImmutableArray 不能直接序列化，非目标事件应省略默认集合。外部令牌若可复用，旧释放会影响后续持有者。即使轨道现在空闲，新增持有也可能切断已接受目标的唯一路径，提交前需要重新检查余程。

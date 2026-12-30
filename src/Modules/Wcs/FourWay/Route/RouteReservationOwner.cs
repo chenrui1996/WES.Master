@@ -71,6 +71,7 @@ public sealed class RouteReservationOwner
         }
         else
         {
+            if (authority.Epoch == long.MaxValue) return Rejected("EpochExhausted");
             authority.Epoch = checked(authority.Epoch + 1);
             authority.WriterId = WriterId;
             authority.LeaseExpiresUtcTicks = expires;
@@ -411,7 +412,17 @@ public sealed class RouteReservationOwner
             .SingleAsync(row => row.TenantId == TenantId && row.PackId == PackId, cancellationToken);
 
         // Epoch zero is a bootstrap placeholder. Never restart fencing while scoped history survives.
-        if (authority.Epoch > 0) return authority;
+        if (authority.Epoch > 0)
+        {
+            // A broken lease is not an expired lease. Do not repair it by granting a takeover.
+            if (!ValidIdentifier(authority.WriterId)
+                || authority.LeaseExpiresUtcTicks is not long expiry || expiry <= 0 || expiry > DateTime.MaxValue.Ticks
+                || authority.Ready == authority.RecoveryRequired)
+                return null;
+
+            return authority;
+        }
+
         if (authority.Epoch < 0 || authority.WriterId is not null || authority.LeaseExpiresUtcTicks is not null
             || authority.Ready || authority.RecoveryRequired
             || await _database.OperationReceipts.AnyAsync(cancellationToken)

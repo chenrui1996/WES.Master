@@ -36,6 +36,62 @@ public sealed class RouteReservationTests
     }
 
     [Theory]
+    [InlineData("Stacker", "missing-writer")]
+    [InlineData("Stacker", "invalid-writer")]
+    [InlineData("Stacker", "missing-expiry")]
+    [InlineData("Stacker", "zero-expiry")]
+    [InlineData("Stacker", "overflow-expiry")]
+    [InlineData("Stacker", "both-ready-and-recovering")]
+    [InlineData("Stacker", "neither-ready-nor-recovering")]
+    [InlineData("Stacker", "exhausted-epoch")]
+    [InlineData("FourWay", "missing-writer")]
+    [InlineData("FourWay", "invalid-writer")]
+    [InlineData("FourWay", "missing-expiry")]
+    [InlineData("FourWay", "zero-expiry")]
+    [InlineData("FourWay", "overflow-expiry")]
+    [InlineData("FourWay", "both-ready-and-recovering")]
+    [InlineData("FourWay", "neither-ready-nor-recovering")]
+    [InlineData("FourWay", "exhausted-epoch")]
+    [Trait("CaseId", "TC-T18-RES-06")]
+    public async Task InvalidPersistedAuthorityCannotRenewOrTakeOver(string packName, string fault)
+    {
+        var harness = Harness.Create(packName);
+        await using var scope = await TestScope.OpenAsync(harness);
+        Assert.Equal("Acquired", (await AcquireAsync(scope, harness)).Decision);
+        var assignment = fault switch
+        {
+            "missing-writer" => "WriterId = NULL",
+            "invalid-writer" => "WriterId = ' invalid'",
+            "missing-expiry" => "LeaseExpiresUtcTicks = NULL",
+            "zero-expiry" => "LeaseExpiresUtcTicks = 0",
+            "overflow-expiry" => "LeaseExpiresUtcTicks = 9223372036854775807",
+            "both-ready-and-recovering" => "RecoveryRequired = 1",
+            "neither-ready-nor-recovering" => "Ready = 0",
+            "exhausted-epoch" => "Epoch = 9223372036854775807",
+            _ => throw new ArgumentOutOfRangeException(nameof(fault))
+        };
+        await using (var connection = new MySqlConnection(scope.ConnectionString))
+        {
+            await connection.OpenAsync();
+            await using var command = connection.CreateCommand();
+            command.CommandText = $"UPDATE {harness.AuthorityTable} SET {assignment} WHERE TenantId = @tenant AND PackId = @pack";
+            command.Parameters.AddWithValue("@tenant", scope.TenantId.ToByteArray());
+            command.Parameters.AddWithValue("@pack", harness.PackId);
+            Assert.Equal(1, await command.ExecuteNonQueryAsync());
+        }
+        var before = await ReadState(scope, harness);
+        if (fault == "exhausted-epoch") scope.Clock.Advance(scope.Config.LeaseDuration);
+        var result = await AcquireAsync(scope, harness);
+        Assert.Equal("Rejected", result.Decision);
+        Assert.Equal(fault == "exhausted-epoch" ? "EpochExhausted" : "InvalidAuthorityHistory", result.Failure);
+        var after = await ReadState(scope, harness);
+        Assert.Equal(before.Authority, after.Authority);
+        Assert.Equal(before.Receipts, after.Receipts);
+        Assert.Equal(before.Audits, after.Audits);
+        Assert.Equal(0, after.Grants);
+    }
+
+    [Theory]
     [InlineData("Stacker", false)]
     [InlineData("Stacker", true)]
     [InlineData("FourWay", false)]

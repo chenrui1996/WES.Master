@@ -240,3 +240,5 @@ ARCH-GRAPH-001 → [跨平台依赖解析与回归](implementation/198a-project-
 T11 RULE-06 → [盘点调整与库存账本 HTTP 查询边界](implementation/195a-ledger-filter-regression.md)。
 
 REQ-ROUTE-029 → ROUTE-TC-041/042 → TC-T18-RES-06 → [双 Pack 写入者历史缺失保护](implementation/210-t18-authority-history.md)。
+
+REQ-ROUTE-029 → ROUTE-TC-041/042 → TC-T18-RES-06 → [写入者状态完整性与 epoch 上界](implementation/211-t18-authority-validation.md)。

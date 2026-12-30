@@ -179,3 +179,5 @@ INF-007 补证：[197a](../implementation/197a-isolated-regression.md)。Docker 
 [210](../implementation/210-t18-authority-history.md) 中两个 Pack 均复现权威行丢失后重新领取 epoch 1。INSERT 占位加 FOR UPDATE 只解决并发，无法区分首次初始化与历史丢失。必须在锁内、重放判断前检查同范围历史，异常时回滚占位。四项失败修复后预约 58 项通过。
 
 INF-004 补证：[213](../implementation/213-host-source-paths.md)。Linux 上同时存在 Debug、Release 输出时，硬编码反斜杠导致重复程序集属性。按项目相对路径首段排除输出后，架构测试 34/34 通过。
+
+INF-002 补证：[211](../implementation/211-t18-authority-validation.md)。锁后必须区分租期已过和字段缺失，校验持久状态再续租或接管；epoch 递增前检查整数上界。16 个新增用例修复后均通过。

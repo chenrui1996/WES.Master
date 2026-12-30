@@ -181,3 +181,7 @@ INF-007 补证：[197a](../implementation/197a-isolated-regression.md)。Docker 
 INF-004 补证：[213](../implementation/213-host-source-paths.md)。Linux 上同时存在 Debug、Release 输出时，硬编码反斜杠导致重复程序集属性。按项目相对路径首段排除输出后，架构测试 34/34 通过。
 
 INF-002 补证：[211](../implementation/211-t18-authority-validation.md)。锁后必须区分租期已过和字段缺失，校验持久状态再续租或接管；epoch 递增前检查整数上界。16 个新增用例修复后均通过。
+
+### T18 过滤状态时避免漏掉损坏的预约
+
+仅查询 Reserved 和 Unknown 会让未识别状态退出容量和恢复检查。两个 Pack 都应只排除有有效释放时间的精确 Released，注意 MySQL 的字符串比较可能忽略尾空格。授权、资源关联与接管应共用查询。见 [214 双 Pack 回归](../implementation/214-t18-grant-history.md)。

@@ -157,9 +157,13 @@ public sealed class RouteReservationOwner
             return Rejected("MapVersionRebound");
         }
 
-        var activeGrants = await _database.Grants.AsNoTracking()
-            .Where(row => row.Status == "Reserved" || row.Status == "Unknown")
-            .ToListAsync(cancellationToken);
+        var activeGrants = await UnresolvedGrants().ToListAsync(cancellationToken);
+        if (activeGrants.Any(row => row.Status is not ("Reserved" or "Unknown") || row.ResolvedAtUtcTicks.HasValue))
+        {
+            await transaction.CommitAsync(cancellationToken);
+            return Rejected("ProtectedHistoryCorrupt");
+        }
+
         if (!await ReviewMapContinuityAsync(activeGrants, topology, lineage, compatibleContinue, cancellationToken))
         {
             await transaction.CommitAsync(cancellationToken);
@@ -167,7 +171,7 @@ public sealed class RouteReservationOwner
         }
 
         var activeOccurrences = await _database.Occurrences.IgnoreQueryFilters().AsNoTracking()
-            .Join(_database.Grants.AsNoTracking().Where(row => row.Status == "Reserved" || row.Status == "Unknown"),
+            .Join(UnresolvedGrants(),
                 occurrence => new { occurrence.TenantId, occurrence.TokenId },
                 grant => new { grant.TenantId, grant.TokenId },
                 (occurrence, _) => occurrence)
@@ -779,8 +783,15 @@ public sealed class RouteReservationOwner
         return false;
     }
 
+    // MySQL binary collations can still ignore trailing spaces in equality comparisons.
+    private IQueryable<RouteGrantEntity> UnresolvedGrants() =>
+        _database.Grants.AsNoTracking().Where(row =>
+            row.Status != "Released" || row.Status.Length != "Released".Length
+            || !row.ResolvedAtUtcTicks.HasValue || row.ResolvedAtUtcTicks < row.CreatedAtUtcTicks
+            || row.ResolvedAtUtcTicks < DateTime.MinValue.Ticks || row.ResolvedAtUtcTicks > DateTime.MaxValue.Ticks);
+
     private async Task<bool> HasUnresolvedProtectionAsync(CancellationToken cancellationToken) =>
-        await _database.Grants.AsNoTracking().AnyAsync(row => row.Status == "Reserved" || row.Status == "Unknown", cancellationToken);
+        await UnresolvedGrants().AnyAsync(cancellationToken);
 
     private bool CurrentWriter(RouteAuthorityEntity authority, long expectedEpoch, long nowTicks) =>
         authority.WriterId == WriterId && authority.Epoch == expectedEpoch && authority.LeaseExpiresUtcTicks > nowTicks;

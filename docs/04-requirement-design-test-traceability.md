@@ -242,3 +242,7 @@ T11 RULE-06 → [盘点调整与库存账本 HTTP 查询边界](implementation/1
 REQ-ROUTE-029 → ROUTE-TC-041/042 → TC-T18-RES-06 → [双 Pack 写入者历史缺失保护](implementation/210-t18-authority-history.md)。
 
 REQ-ROUTE-029 → ROUTE-TC-041/042 → TC-T18-RES-06 → [写入者状态完整性与 epoch 上界](implementation/211-t18-authority-validation.md)。
+
+### T18 RES-06、RES-09 预约历史异常
+
+[214](implementation/214-t18-grant-history.md) 对应两个 Pack 的 RouteReservationOwner.UnresolvedGrants 和 RouteReservationTests.CorruptGrantHistoryBlocksGrantAndRecovery。异常状态与无时间的释放记录均阻止新授权及恢复完成。仅覆盖隔离 MySQL 证据。

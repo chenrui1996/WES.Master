@@ -1120,6 +1120,39 @@ public sealed class RouteReservationTests
     }
 
     [Theory]
+    [InlineData("Stacker", "Broken")]
+    [InlineData("FourWay", "Broken")]
+    [InlineData("Stacker", "Released")]
+    [InlineData("FourWay", "Released")]
+    public async Task CorruptGrantHistoryBlocksGrantAndRecovery(string packName, string status)
+    {
+        var harness = Harness.Create(packName);
+        await using var scope = await TestScope.OpenAsync(harness);
+        var lease = await AcquireAsync(scope, harness);
+        var candidate = harness.BuildCandidate("MV1", FixtureNow);
+        var grant = await GrantAsync(scope, harness, candidate, lease.Epoch!.Value, Guid.NewGuid());
+        Assert.Equal("Granted", grant.Decision);
+        var sql = packName == "Stacker"
+            ? "UPDATE stk_route_grants SET Status = {2} WHERE TenantId = {0} AND TokenId = {1}"
+            : "UPDATE fw_route_grants SET Status = {2} WHERE TenantId = {0} AND TokenId = {1}";
+        await using (var database = scope.Open())
+            Assert.Equal(1, await database.Database.ExecuteSqlRawAsync(sql,
+                [scope.TenantId.ToByteArray(), grant.TokenId!.Value.ToByteArray(), status]));
+        var result = await GrantAsync(scope, harness, candidate, lease.Epoch.Value, Guid.NewGuid());
+        Assert.Equal("ProtectedHistoryCorrupt", result.Failure);
+        Assert.Single((await ReadState(scope, harness)).Statuses);
+
+        scope.Clock.Advance(TimeSpan.FromSeconds(30));
+        var takeover = await AcquireAsync(scope, harness, writer: "writer-after-expiry", actor: Guid.NewGuid());
+        Assert.Equal("RecoveryRequired", takeover.Decision);
+        await using var fresh = scope.Open();
+        var recovery = await harness.CompleteRecovery(
+            harness.OpenOwner(fresh, scope.Config, Guid.NewGuid(), "writer-after-expiry", scope.Clock),
+            Guid.NewGuid(), takeover.Epoch!.Value);
+        Assert.Equal("RecoveryRequired", recovery.Decision);
+    }
+
+    [Theory]
     [InlineData("Stacker")]
     [InlineData("FourWay")]
     public async Task RepairC_LegacyUnscopedOccurrenceIsNotInvisibleCapacity(string packName)

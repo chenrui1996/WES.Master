@@ -37,5 +37,5 @@ if [[ ${1:-all} == web || ${1:-all} == all ]]; then
     (cd clients/ops-web && npm ci --no-audit --no-fund && npm test -- --maxWorkers=1 && npm run build)
 fi
 if [[ ${1:-all} == mysql || ${1:-all} == all ]]; then
-    bash scripts/check-isolated.sh --smoke
+    bash scripts/check-isolated.sh --route
 fi

@@ -34,9 +34,13 @@ for attempt in {1..120}; do
     sleep 1
 done
 dotnet restore WES.slnx --locked-mode
-if [[ ${1:-} == --smoke ]]; then
+if [[ ${1:-} == --smoke || ${1:-} == --route ]]; then
     dotnet test tests/Persistence -c Release --no-restore -m:1 \
         --filter 'FullyQualifiedName~MySqlConnectivityTests|FullyQualifiedName~MySqlConnectionGuardTests|FullyQualifiedName~MySqlSourceTests'
+    if [[ $1 == --route ]]; then
+        dotnet test tests/Persistence -c Release --no-build --no-restore -m:1 \
+            --filter 'FullyQualifiedName~RouteReservationTests'
+    fi
     exit 0
 fi
 dotnet build WES.slnx -c Release --no-restore

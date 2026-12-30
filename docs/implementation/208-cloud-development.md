@@ -8,7 +8,7 @@ GitHub main 为手机发起的云任务和电脑开发的共同基线。每项�
 
 ## 云端环境
 
-在独立 Linux x64 工作区安装 Node 24、Bash、curl、Git、tar、sha512sum 和本机 Docker。执行 `bash scripts/cloud-check.sh`。也可按 backend、web、mysql 分开执行。缺少可用 SDK 时脚本按 global.json 下载 Linux SDK 至用户缓存，以微软 10.0 发布元数据中的固定 SHA-512 校验。升级版本需同时复核哈希。MySQL 模式使用独立实例，遵守 [197a](197a-isolated-regression.md)，只测连接和隔离守卫。完整数据库及浏览器回归需另外运行。保留 Docker 与构建空间，勿并行创建多套数据库。
+在独立 Linux x64 工作区安装 Node 24、Bash、curl、Git、tar、sha512sum 和本机 Docker。执行 `bash scripts/cloud-check.sh`。也可按 backend、web、mysql 分开执行。缺少可用 SDK 时脚本按 global.json 下载 Linux SDK 至用户缓存，以微软 10.0 发布元数据中的固定 SHA-512 校验。升级版本需同时复核哈希。MySQL 模式使用独立实例，遵守 [197a](197a-isolated-regression.md)，运行连接、隔离守卫和[双 Pack 预约回归](212-t18-cloud-check.md)。完整数据库及浏览器回归需另外运行。保留 Docker 与构建空间，勿并行创建多套数据库。
 
 在受信任的推送步骤单独绑定 WES_GITHUB_TOKEN，限目标仓库 Contents 读写，更新工作流时另需 Workflows 读写。禁止写入代码、Git URL、日志或构建产物。电脑也可使用原有的 HTTPS 凭据管理器。仅在运行时可用的凭据才能用于推送，若仅安装阶段可用，应改用受管 GitHub 连接。同步脚本只接受目标仓库的标准 HTTPS 地址和干净 main。遇到并发提交或授权失败时停止，禁止静默覆盖。云环境配置保存后还需测试真实写入。
 

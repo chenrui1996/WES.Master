@@ -8,7 +8,7 @@ namespace Wes.Wcs.FourWay.Routing.Persistence;
 
 public sealed record RouteOwnerIdentity(string TaskId, string LegId, string VehicleId);
 
-public sealed class RouteReservationOwner
+public sealed partial class RouteReservationOwner
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
     private const int MaximumJsonCharacters = 1_000_000;
@@ -158,6 +158,7 @@ public sealed class RouteReservationOwner
             return Rejected("StaleSnapshot");
         }
 
+        if (await HoistOccupiedAsync(plan, cancellationToken)) return Rejected("HoistOccupied");
         var mapBody = Serialize(topology.Definition);
         var existingMap = await _database.Maps.AsNoTracking().SingleOrDefaultAsync(
             row => row.VersionId == topology.Definition.VersionId, cancellationToken);
@@ -170,7 +171,7 @@ public sealed class RouteReservationOwner
         }
 
         var activeGrants = await UnresolvedGrants().ToListAsync(cancellationToken);
-        if (activeGrants.Any(row => row.Status is not ("Reserved" or "Unknown") || row.ResolvedAtUtcTicks.HasValue))
+        if (activeGrants.Any(row => row.Status is not ("Reserved" or "Unknown" or "InTransit") || row.ResolvedAtUtcTicks.HasValue))
         {
             await transaction.CommitAsync(cancellationToken);
             return Rejected("ProtectedHistoryCorrupt");
@@ -196,7 +197,7 @@ public sealed class RouteReservationOwner
             return Rejected("ProtectedHistoryCorrupt");
         }
         protectedMaps[topology.Definition.VersionId] = topology;
-        if (!CheckCapacityAndDirection(topology, protectedMaps, activeGrants, activeOccurrences, newToken, plan, buffered))
+        if (BlocksInTransit(plan, activeGrants) || !CheckCapacityAndDirection(topology, protectedMaps, activeGrants, activeOccurrences, newToken, plan, buffered))
         {
             await transaction.CommitAsync(cancellationToken);
             return Rejected("ResourceConflict");
@@ -803,7 +804,8 @@ public sealed class RouteReservationOwner
             || row.ResolvedAtUtcTicks < DateTime.MinValue.Ticks || row.ResolvedAtUtcTicks > DateTime.MaxValue.Ticks);
 
     private async Task<bool> HasUnresolvedProtectionAsync(CancellationToken cancellationToken) =>
-        await UnresolvedGrants().AnyAsync(cancellationToken);
+        await UnresolvedGrants().AnyAsync(cancellationToken) ||
+        (await HoistsAsync(cancellationToken)).Any(v => v.Command != null);
 
     private bool CurrentWriter(RouteAuthorityEntity authority, long expectedEpoch, long nowTicks) =>
         authority.WriterId == WriterId && authority.Epoch == expectedEpoch && authority.LeaseExpiresUtcTicks > nowTicks;

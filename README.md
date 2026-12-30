@@ -9,6 +9,8 @@ WES.Master 是面向仓储执行与设备调度的新项目。已从文档启动
 
 ## 文档工作区
 
+四向车虚拟调度见 [217 车队](docs/implementation/217-fourway-fleet.md)、[218 预约衔接](docs/implementation/218-fourway-prefix.md) 和 [219 派发与跨层交接](docs/implementation/219-fourway-dispatch.md)。当前只运行隔离仿真与 MySQL 验证，未启用现场控制。
+
 2026-11-17 T16隔离虚拟语义执行按[205](docs/implementation/205-t16-virtual-semantic-execution.md)/[206证据](docs/implementation/206-t16-virtual-semantic-execution-tests.md)独立验证：真实MySQL169（设备37+既有运输132）、模块/领域30、架构29、Route228、Release0/0、格式及本地EF无漂移。两轮真实RED修复并发推进/独立effect恢复、动态观测/边沿、完整32步、多次观测、超时后显式对账和先监测后读取；不重复计数。仅具名虚拟夹具，无实机/用户权限页面/Pack接线或完整T16验收；下一步T18各Pack耐久预约/epoch。
 
 2026-11-17 T15实际WMS入库运输接线按[203](docs/implementation/203-t15-wms-transport-integration.md)/[204证据](docs/implementation/204-t15-wms-transport-integration-tests.md)已验证：public契约跨owner、全原envelope同事务关联、无需重规划的恢复、最终一次WMS移账/PendingSync修复及WMS已提交而编排未ack的原键恢复。审查五组修复后，独立真实MySQL132（新集成16/owner44/既有WMS运输72）、领域25、架构29、Release0/0、格式及双owner本地EF无漂移通过；Route228亦通过，不重复加总。只有显式进程内协调，Leg事实为测试输入，无Pack/物理证据、发布器/用户HTTP页面或全T15验收。已继续[205隔离虚拟设备执行](docs/implementation/205-t16-virtual-semantic-execution.md)，未commit/push。

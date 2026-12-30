@@ -197,8 +197,12 @@ public sealed class RouteReservationDbContext(DbContextOptions<RouteReservationD
             {
                 var previous = entry.Property(nameof(RouteGrantEntity.Status)).OriginalValue as string;
                 var next = entry.Property(nameof(RouteGrantEntity.Status)).CurrentValue as string;
-                if (previous != "Reserved" || next is not ("Released" or "Unknown")
-                    || entry.Property(nameof(RouteGrantEntity.ResolutionEvidenceId)).IsModified)
+                var grant = (RouteGrantEntity)entry.Entity;
+                var transfer = previous == "InTransit" && next == "Released" && grant.ResolvedAtUtcTicks.HasValue &&
+                    changed.Any(e => e.State == EntityState.Added && e.Entity is RouteOperationReceiptEntity receipt &&
+                        receipt.Action == "VirtualHoist" && receipt.OperationId.ToString("D") == grant.ResolutionEvidenceId);
+                if (!transfer && (previous != "Reserved" || next is not ("Released" or "Unknown" or "InTransit")
+                    || entry.Property(nameof(RouteGrantEntity.ResolutionEvidenceId)).IsModified))
                     throw new InvalidOperationException("Unknown and terminal grant protection cannot be cleared or resurrected.");
                 var allowed = new HashSet<string>(StringComparer.Ordinal)
                     { nameof(RouteGrantEntity.Status), nameof(RouteGrantEntity.ResolvedAtUtcTicks), nameof(RouteGrantEntity.ResolutionEvidenceId) };

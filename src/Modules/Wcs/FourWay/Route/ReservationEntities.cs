@@ -119,7 +119,10 @@ public enum RouteReservationDecision
     Replayed,
     Conflict,
     Rejected,
-    RecoveryRequired
+    RecoveryRequired,
+    Dispatched,
+    FeedbackRecorded,
+    HoistRecorded
 }
 
 public sealed record RouteReservationResult(

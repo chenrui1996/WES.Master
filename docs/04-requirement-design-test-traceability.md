@@ -258,3 +258,7 @@ ROUTE-TC-016 的[四向车几何前置检查](implementation/216-fourway-route-m
 ### FourWay 连续调度与预约联动
 
 [218](implementation/218-fourway-prefix.md) 对应 FleetPrefixTests.cs（ROUTE-TC-016、030、033..036、038 的虚拟子集）、FleetReservationTests.cs（T18 预览到授权）与 ReservationContentionTests.cs（RES-05 两 Pack 真实锁等待）。不含现场派发。
+
+### FourWay 虚拟指令与提升机
+
+[219](implementation/219-fourway-dispatch.md) 的 VirtualDispatchTests 追踪 FW-TC-007、008、015、016 和 ROUTE-TC-026、027 的单层派发、超时、错误回执、回滚和新写入者对账子集。HoistQueueTests 与 HoistPersistenceTests 追踪 FW-TC-011..014 的队列时钟、三阶段、重启、互斥及未知保护。未取得真实传感器、控制器或跨系统联调证据。

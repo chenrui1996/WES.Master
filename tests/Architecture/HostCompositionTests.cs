@@ -62,7 +62,7 @@ public sealed class HostCompositionTests
         Assert.NotNull(root);
         var hostRoot = Path.Combine(root.FullName, "src", "Host");
         var files = Directory.GetFiles(hostRoot, "*.cs", SearchOption.AllDirectories)
-            .Where(path => !path.Contains("\\obj\\") && !path.Contains("\\bin\\")).ToArray();
+            .Where(path => IsHostSource(Path.GetRelativePath(hostRoot, path))).ToArray();
         Assert.NotEmpty(files);
         var trees = files.Select(path => CSharpSyntaxTree.ParseText(File.ReadAllText(path), path: path)).ToList();
         trees.Add(CSharpSyntaxTree.ParseText("""
@@ -70,11 +70,14 @@ public sealed class HostCompositionTests
             global using System.Collections.Generic;
             global using System.IO;
             global using System.Linq;
+            global using System.Net.Http;
+            global using System.Net.Http.Json;
             global using System.Threading;
             global using System.Threading.Tasks;
             global using Microsoft.AspNetCore.Builder;
             global using Microsoft.AspNetCore.Hosting;
             global using Microsoft.AspNetCore.Http;
+            global using Microsoft.AspNetCore.Routing;
             global using Microsoft.Extensions.Configuration;
             global using Microsoft.Extensions.DependencyInjection;
             global using Microsoft.Extensions.Hosting;
@@ -85,6 +88,20 @@ public sealed class HostCompositionTests
 
         Assert.Empty(HostCompositionRules.Validate(compilation, files));
     }
+
+    [Theory]
+    [InlineData("obj/Release/Generated.cs", false)]
+    [InlineData("bin/Debug/Generated.cs", false)]
+    [InlineData("objects/Model.cs", true)]
+    [InlineData("Endpoints/bin/Endpoint.cs", true)]
+    [InlineData("Program.cs", true)]
+    public void HostSourceSelectionOnlyExcludesProjectOutputs(string relativePath, bool expected)
+    {
+        Assert.Equal(expected, IsHostSource(relativePath.Replace('/', Path.DirectorySeparatorChar)));
+    }
+
+    private static bool IsHostSource(string relativePath) =>
+        relativePath.Split(Path.DirectorySeparatorChar, 2)[0] is not ("bin" or "obj");
 
     private static CSharpCompilation Compile(SyntaxTree tree, SyntaxTree host) => Compile([tree, host]);
 

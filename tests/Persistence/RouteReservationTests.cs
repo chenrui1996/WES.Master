@@ -444,6 +444,35 @@ public sealed class RouteReservationTests
     [Theory]
     [InlineData("Stacker")]
     [InlineData("FourWay")]
+    [Trait("CaseId", "TC-T18-RES-02")]
+    public async Task IntersectionAloneBlocksOverlappingRoutesWithDisjointEndpoints(string packName)
+    {
+        var harness = Harness.Create(packName);
+        await using var scope = await TestScope.OpenAsync(harness);
+        var lease = await AcquireAsync(scope, harness);
+        var first = harness.BuildCandidate("MV1", FixtureNow, taskId: "cross-ad", start: "A", goal: "D");
+        var second = harness.BuildCandidate("MV1", FixtureNow, taskId: "cross-cb", start: "C", goal: "B");
+        var start = FixtureNow.AddSeconds(10);
+        var end = FixtureNow.AddSeconds(20);
+        var held = await GrantAsync(scope, harness, first, lease.Epoch!.Value, Guid.NewGuid(), first.Windows(start, end));
+        Assert.Equal("Granted", held.Decision);
+        var before = await ReadState(scope, harness);
+        var conflict = await GrantAsync(scope, harness, second, lease.Epoch.Value, Guid.NewGuid(), second.Windows(start, end));
+        Assert.Equal("ResourceConflict", conflict.Failure);
+        var after = await ReadState(scope, harness);
+        Assert.Equal(before.Grants, after.Grants);
+        Assert.Equal(before.Occurrences, after.Occurrences);
+        Assert.Equal(before.Receipts, after.Receipts);
+        Assert.Equal(before.Audits, after.Audits);
+
+        var adjacent = await GrantAsync(scope, harness, second, lease.Epoch.Value, Guid.NewGuid(),
+            second.Windows(end, end.AddSeconds(10)));
+        Assert.Equal("Granted", adjacent.Decision);
+    }
+
+    [Theory]
+    [InlineData("Stacker")]
+    [InlineData("FourWay")]
     [Trait("CaseId", "TC-T18-RES-03")]
     public async Task CapacityUsesActualPeakAndDirectionSemanticsRegardlessOfSpareCapacity(string packName)
     {
@@ -1435,6 +1464,8 @@ public sealed class RouteReservationTests
                         [], r1Refs.ToImmutableArray(), "EX-1", vehicleId, "MOVE"),
                     new("CD", "C", "D", new(1), resourceCapacity, Wes.Wcs.Stacker.Routing.TravelDirection.Forward, 100,
                         [], ["R2"], "EX-1", vehicleId, "MOVE"),
+                    new("CB", "C", "B", new(1), resourceCapacity, Wes.Wcs.Stacker.Routing.TravelDirection.Forward, 100,
+                        [], ["X1"], "EX-1", vehicleId, "MOVE"),
                     new("AD", "A", "D", new(1), resourceCapacity, Wes.Wcs.Stacker.Routing.TravelDirection.Forward, 100,
                         [], ["X1"], "EX-1", vehicleId, "MOVE")
                 ],
@@ -1585,6 +1616,8 @@ public sealed class RouteReservationTests
                         [], r1Refs.ToImmutableArray(), "SEG-1", "MOVE"),
                     new("CD", "C", "D", new(1), resourceCapacity, Wes.Wcs.FourWay.Routing.TravelDirection.Forward, 100,
                         [], ["R2"], "SEG-1", "MOVE"),
+                    new("CB", "C", "B", new(1), resourceCapacity, Wes.Wcs.FourWay.Routing.TravelDirection.Forward, 100,
+                        [], ["X1"], "SEG-1", "MOVE"),
                     new("AD", "A", "D", new(1), resourceCapacity, Wes.Wcs.FourWay.Routing.TravelDirection.Forward, 100,
                         [], ["X1"], "SEG-1", "MOVE")
                 ],

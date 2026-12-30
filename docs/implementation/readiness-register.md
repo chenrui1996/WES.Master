@@ -7,7 +7,7 @@
 
 ## 1. 范围与角色
 
-当前接续实施[207 T18各Pack私有预约](207-t18-private-durable-reservations.md)，尚无验收结果；保持内部具名虚拟范围，不新增生产Ready/物理出口或用户权限。
+当前接续实施[207 T18各Pack私有预约](207-t18-private-durable-reservations.md)，已有[预约回归证据](215-t18-intersection.md)，整项尚未验收；保持内部具名虚拟范围，不新增生产Ready/物理出口或用户权限。
 
 2026-11-17 T16隔离虚拟子集见[205](205-t16-virtual-semantic-execution.md)/[206](206-t16-virtual-semantic-execution-tests.md)：两轮审查RED修复后，独立MySQL169=设备37+运输132、模块/领域30、架构29、Route228、Release0/0/格式/本地EF10.0.7无漂移。原ACK不等于观测完成；多次观测后继续原步骤、串行虚拟IO、超时后仅显式原命令对账、monitor后才read已验证。只应用wes_test Up，无Down/Host出口/物理控制。完整T16、用户授权/页面及Pack/真实驱动接线仍开；下一步T18耐久预约，不把虚拟值Promote为生产H。
 

@@ -185,3 +185,5 @@ INF-002 补证：[211](../implementation/211-t18-authority-validation.md)。锁�
 ### T18 过滤状态时避免漏掉损坏的预约
 
 仅查询 Reserved 和 Unknown 会让未识别状态退出容量和恢复检查。两个 Pack 都应只排除有有效释放时间的精确 Released，注意 MySQL 的字符串比较可能忽略尾空格。授权、资源关联与接管应共用查询。见 [214 双 Pack 回归](../implementation/214-t18-grant-history.md)。
+
+[215](../implementation/215-t18-intersection.md) 验证单个物理域时采用不同边、不同端点的两条路径。保持时窗不变，只替换交叉资源做对照，避免把无效候选或其他资源冲突误判为交叉口保护。

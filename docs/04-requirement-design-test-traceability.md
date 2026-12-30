@@ -246,3 +246,5 @@ REQ-ROUTE-029 → ROUTE-TC-041/042 → TC-T18-RES-06 → [写入者状态完整�
 ### T18 RES-06、RES-09 预约历史异常
 
 [214](implementation/214-t18-grant-history.md) 对应两个 Pack 的 RouteReservationOwner.UnresolvedGrants 和 RouteReservationTests.CorruptGrantHistoryBlocksGrantAndRecovery。异常状态与无时间的释放记录均阻止新授权及恢复完成。仅覆盖隔离 MySQL 证据。
+
+T18 RES-02 的 [215 独立交叉口回归](implementation/215-t18-intersection.md) 对应 IntersectionAloneBlocksOverlappingRoutesWithDisjointEndpoints，覆盖两 Pack 的交叉口冲突、拒绝无副作用和零缓冲相邻窗口。

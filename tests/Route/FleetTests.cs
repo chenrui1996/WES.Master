@@ -4,7 +4,7 @@ using Xunit;
 
 namespace Wes.Route.Tests;
 
-public sealed class FleetTests
+public sealed partial class FleetTests
 {
     private static readonly ImmutableDictionary<string, TrackPoint> Points =
         new Dictionary<string, TrackPoint>

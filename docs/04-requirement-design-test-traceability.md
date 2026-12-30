@@ -254,3 +254,7 @@ ROUTE-TC-016 的[四向车几何前置检查](implementation/216-fourway-route-m
 ### FourWay 虚拟调度
 
 [217](implementation/217-fourway-fleet.md) 对应 tests/Route/FleetTests。ROUTE-TC-016、030..033 的子集由交叉、并行、换位、让行、取消与绕行覆盖；034 的子集由等待权重超过新任务覆盖；035、036、038 的子集由未知动作、恢复、服务令牌与位置独立确认覆盖。未覆盖生产派发与现场反馈。
+
+### FourWay 连续调度与预约联动
+
+[218](implementation/218-fourway-prefix.md) 对应 FleetPrefixTests.cs（ROUTE-TC-016、030、033..036、038 的虚拟子集）、FleetReservationTests.cs（T18 预览到授权）与 ReservationContentionTests.cs（RES-05 两 Pack 真实锁等待）。不含现场派发。

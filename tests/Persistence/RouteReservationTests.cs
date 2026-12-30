@@ -8,7 +8,7 @@ namespace Wes.Persistence.Tests;
 
 [Collection("PlatformPersistence")]
 [Trait("Provider", "MySQL")]
-public sealed class RouteReservationTests
+public sealed partial class RouteReservationTests
 {
     private static readonly DateTimeOffset FixtureNow = new(2026, 11, 17, 9, 0, 0, TimeSpan.Zero);
     private static readonly Guid ActorId = new("00000000-0000-0000-0000-000000000101");

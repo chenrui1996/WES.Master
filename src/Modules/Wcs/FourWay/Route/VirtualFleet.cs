@@ -16,11 +16,14 @@ public sealed record FleetHistory(Guid Session, string MapHash, ImmutableDiction
     ImmutableDictionary<string, string> Initial, ImmutableArray<FleetEvent> Events);
 
 /// <summary>Single-threaded virtual scenario. Output is never a durable grant or device command.</summary>
-public sealed class VirtualFleet
+public sealed partial class VirtualFleet
 {
     private sealed record Car(string Id, string At, RoutePlan? Plan = null, int Index = 0, int Priority = 0,
-        long Wait = 0, FleetMove? Pending = null, bool Unknown = false, bool Served = false, long Sequence = -1)
+        long Wait = 0, ImmutableArray<FleetMove> Queue = default, bool Unknown = false, bool Served = false, long Sequence = -1)
     {
+        public ImmutableArray<FleetMove> Prefix => Queue.IsDefault ? [] : Queue;
+        public FleetMove? Pending => Prefix.IsEmpty ? null : Prefix[0];
+        public int Frontier => Index + Prefix.Length;
         public int End => Plan?.Edges.Length ?? 0;
         public string Node(int index) => Plan is null ? At : Plan.NodeIds[index];
         public string Edge(int index) => Plan!.Edges[index].EdgeId;
@@ -50,7 +53,7 @@ public sealed class VirtualFleet
             var edge = car.Index < car.End ? car.Edge(car.Index) : null;
             HashSet<string> swept = edge == null ? [] : _sweeps[edge];
             var blocking = _cars.Where(other => other.Id != car.Id &&
-                swept.Overlaps(other.Pending is { } move ? _sweeps[move.Edge] : _nodes[other.At]));
+                Occupied(other).Any(swept.Contains));
             result.Add(new(car.Id, car.At, edge, car.Pending, car.Unknown, car.Served, car.Wait,
                 [.. blocking.Select(c => c.Id)], [.. _holds.Keys.Where(swept.Contains).Order(StringComparer.Ordinal)]));
         }
@@ -106,9 +109,18 @@ public sealed class VirtualFleet
 
     public string Submit(ImmutableArray<FleetGoal> goals)
     {
+        var outcome = Prepare(goals, out var draft);
+        if (outcome != "Accepted") return outcome;
+        _cars = draft;
+        _events.Add(new("Goals", Goals: goals));
+        return LastDecision = outcome;
+    }
+
+    private string Prepare(ImmutableArray<FleetGoal> goals, out Car[] draft)
+    {
+        draft = _cars.ToArray();
         if (goals.IsDefaultOrEmpty) return "InvalidPlan";
         if (_cars.Any(c => c.Unknown)) return "Unknown";
-        var draft = _cars.ToArray();
         var changed = new HashSet<int>();
         foreach (var goal in goals)
         {
@@ -143,11 +155,11 @@ public sealed class VirtualFleet
             }
             outcome = Search(draft);
         }
-        if (outcome != "Accepted") return outcome;
-        _cars = draft;
-        _events.Add(new("Goals", Goals: goals));
-        return LastDecision = outcome;
+        return outcome;
     }
+
+    private IEnumerable<string> Occupied(Car car) => car.Pending == null
+        ? _nodes[car.At] : car.Prefix.SelectMany(m => _sweeps[m.Edge]);
 
     private bool Free(Car[] cars, int[] state, int i, bool actual)
     {
@@ -156,8 +168,7 @@ public sealed class VirtualFleet
         for (var j = 0; j < cars.Length; j++)
         {
             if (j == i) continue;
-            var footprint = actual && cars[j].Pending is { } move
-                ? _sweeps[move.Edge] : _nodes[cars[j].Node(state[j])];
+            var footprint = actual ? Occupied(cars[j]) : _nodes[cars[j].Node(state[j])];
             if (swept.Overlaps(footprint)) return false;
         }
         return true;
@@ -166,7 +177,7 @@ public sealed class VirtualFleet
     // Search after all already pinned actions finish. Actual starts separately check their entire swept sets.
     private string Search(Car[] cars)
     {
-        var start = cars.Select(c => c.Index + (c.Pending == null ? 0 : 1)).ToArray();
+        var start = cars.Select(c => c.Frontier).ToArray();
         var stack = new Stack<int[]>();
         stack.Push(start);
         var seen = new HashSet<string>(StringComparer.Ordinal) { string.Join(',', start) };
@@ -192,28 +203,41 @@ public sealed class VirtualFleet
         return limited ? "Budget" : "NoSequence";
     }
 
-    public FleetMove? Next()
+    public FleetMove? Next() => Select(null);
+
+    public FleetMove? Extend(FleetMove tail)
+    {
+        ArgumentNullException.ThrowIfNull(tail);
+        return Select(tail);
+    }
+
+    private FleetMove? Select(FleetMove? tail, bool preview = false)
     {
         if (_cars.Any(c => c.Unknown)) { LastDecision = "Unknown"; return null; }
-        var state = _cars.Select(c => c.Index).ToArray();
-        var ready = Enumerable.Range(0, _cars.Length).Where(i => _cars[i].Pending == null && state[i] < _cars[i].End)
+        var target = tail == null ? -1 : Find(tail.Vehicle);
+        if (tail != null && (target < 0 || tail.Service || _cars[target].Prefix.LastOrDefault() != tail)) return null;
+        var state = _cars.Select(c => c.Frontier).ToArray();
+        var ready = Enumerable.Range(0, _cars.Length).Where(i => (i == target || _cars[i].Pending == null) && state[i] < _cars[i].End)
             .OrderByDescending(i => _cars[i].Wait + _cars[i].Priority).ThenBy(i => _cars[i].Id, StringComparer.Ordinal).ToArray();
         LastDecision = ready.Length == 0 && _cars.All(c => c.Pending == null) ? "Idle" : "Waiting";
         foreach (int i in ready)
         {
             var car = _cars[i];
             if (!Free(_cars, state, i, true)) continue;
-            var edge = car.Edge(car.Index);
-            var move = new FleetMove(_events.Count + 1L, car.Id, car.Plan!.Input.TaskId, edge, car.Index,
-                car.At, car.Node(car.Index + 1), _services.Contains(edge), car.Plan.InputHash, _session);
+            var edge = car.Edge(car.Frontier);
+            if (i == target && _services.Contains(edge)) return null;
+            var move = new FleetMove(_events.Count + 1L, car.Id, car.Plan!.Input.TaskId, edge, car.Frontier,
+                car.Node(car.Frontier), car.Node(car.Frontier + 1), _services.Contains(edge), car.Plan.InputHash, _session);
             var draft = _cars.ToArray();
-            draft[i] = car with { Pending = move, Wait = 0 };
+            draft[i] = car with { Queue = car.Prefix.Add(move), Wait = 0 };
             var result = Search(draft);
             if (result != "Accepted") { LastDecision = result; continue; }
+            if (tail != null && i != target) return null;
+            if (preview) return move;
             foreach (int j in ready)
                 if (i != j) draft[j] = draft[j] with { Wait = draft[j].Wait + 1 };
             _cars = draft;
-            _events.Add(new("Move", Move: move));
+            _events.Add(new(tail == null ? "Move" : "Extend", Move: move));
             LastDecision = "Pending";
             return move;
         }
@@ -244,7 +268,7 @@ public sealed class VirtualFleet
                     At = move.To,
                     Index = car.Index + 1,
                     Sequence = e.Sequence,
-                    Pending = null,
+                    Queue = car.Prefix.RemoveAt(0),
                     Unknown = false,
                     Served = false
                 };
@@ -272,7 +296,7 @@ public sealed class VirtualFleet
         if (_cars.Any(c => c.Unknown) || string.IsNullOrWhiteSpace(token) ||
             _events.Any(e => e.Kind == "Hold" && e.Value == token) ||
             !_map.Definition.PhysicalDomains.Any(d => d.Id == domain) ||
-            _cars.Any(c => (c.Pending is { } m ? _sweeps[m.Edge] : _nodes[c.At]).Contains(domain)) ||
+            _cars.Any(c => Occupied(c).Contains(domain)) ||
             !_holds.TryAdd(domain, token)) return false;
         if (Search(_cars) != "Accepted")
         {
@@ -303,6 +327,9 @@ public sealed class VirtualFleet
             {
                 "Goals" => draft.Submit(e.Goals) == "Accepted",
                 "Move" => e.Move != null && draft.Next() == e.Move,
+                "Extend" => e.Move != null && draft.Find(e.Move.Vehicle) is >= 0 &&
+                    draft.Prefix(e.Move.Vehicle).LastOrDefault() is { } tail && draft.Extend(tail) == e.Move,
+                "Priority" => e.Sequence is >= 0 and <= 100 && draft.Reprioritize(e.Key, e.Value, (int)e.Sequence),
                 "Cancel" => draft.Cancel(e.Key),
                 "Hold" => draft.Hold(e.Key, e.Value),
                 "Release" => draft.Release(e.Key, e.Value),

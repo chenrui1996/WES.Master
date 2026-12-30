@@ -193,3 +193,7 @@ INF-002 补证：[211](../implementation/211-t18-authority-validation.md)。锁�
 ### 虚拟调度的日志与外部服务
 
 [217](../implementation/217-fourway-fleet.md) 回归发现默认 ImmutableArray 不能直接序列化，非目标事件应省略默认集合。外部令牌若可复用，旧释放会影响后续持有者。即使轨道现在空闲，新增持有也可能切断已接受目标的唯一路径，提交前需要重新检查余程。
+
+### RES-05 实际锁竞争与调度重入
+
+[218](../implementation/218-fourway-prefix.md) 在首事务 SavedChangesAsync 后暂停，第二独立 MySQL 连接观察到 1205，随后释放并重试。共同起跑信号本身不能证明事务重叠。闲车停车需检查完整剩余计划；只检查是否有在途动作会覆盖已接受但尚未开始的目标。

@@ -88,6 +88,18 @@ public sealed class RouteReservationOwner
         return result;
     }
 
+    public Task<RouteReservationResult> ReserveNextAsync(VirtualFleet fleet, FleetMove expected,
+        Guid operationId, Guid requestId, long expectedEpoch, string legId,
+        ImmutableArray<ReservationWindow> windows, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(fleet);
+        cancellationToken.ThrowIfCancellationRequested();
+        if (fleet.FirstLeg(expected) is not { } proposal)
+            return Task.FromResult(Rejected("ProposalChanged"));
+        return GrantAsync(operationId, requestId, expectedEpoch, legId, proposal.Map, proposal.Plan,
+            windows, cancellationToken: cancellationToken);
+    }
+
     public async Task<RouteReservationResult> GrantAsync(
         Guid operationId,
         Guid requestId,
